@@ -10,6 +10,7 @@ import ProjectDetail from './pages/ProjectDetail.jsx';
 import Blog from './pages/Blog.jsx';
 import BlogPost from './pages/BlogPost.jsx';
 import Contact from './pages/Contact.jsx';
+// import ParticleField from './components/ParticleField.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 // Scrolls to the top on every route change, so navigating from a long page
@@ -25,6 +26,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <div className="app max-w-300 mx-auto">
+      {/* <ParticleField /> */}
       <Nav />
       <ScrollToTop />
 

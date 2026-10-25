@@ -4,6 +4,7 @@ import Portrait from '../components/Portrait.jsx';
 import { SITE } from '../data/site.js';
 import { SKILL_GROUPS } from '../data/skills.js';
 import { TIMELINE } from '../data/timeline.js';
+import ThenVsNow from '../components/ThenVsNow.jsx';
 
 export default function About() {
   return (
@@ -65,6 +66,10 @@ export default function About() {
           </div>
         ))}
       </div>
+
+      <div className="mt-16">
+        <ThenVsNow />
+      </div>  
     </div>
   );
 }
