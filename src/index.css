@@ -6,58 +6,91 @@
 
 /* -------------------------------------------------------------------------
    Design tokens.
-   Palette rationale: a warm, neutral "paper" background with two calm,
-   natural accents — a deep forest green (trust, focus, calm) and a soft
-   lake blue (clarity, openness) — instead of a dark-glass/purple-blue
-   glow look. Dark mode keeps the same two hues, just re-balanced for
-   contrast on a dark background, so the site reads as one theme in two
-   lightings rather than two unrelated designs.
+   Foundation: warm neutral paper (#f6f4ee) with deep forest pine (#24493d)
+   and calm lake blue (#2b5f86).
+   Enriched companion hues — sunlit ochre, earthy clay, botanical sage, and
+   muted plum — expand the palette for visual depth, category encoding, and
+   warmth while staying cohesive across light and dark modes.
 ------------------------------------------------------------------------- */
 @theme {
   --font-display: 'Newsreader', Georgia, serif;
   --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
+  /* Core surfaces & ink */
   --color-bg: #f6f4ee;
-  --color-bg-alt: #eeebe0;
+  --color-bg-alt: #ece8dc;
   --color-surface: #fffdf8;
+  --color-surface-warm: #faf7ef;
   --color-ink: #1b211d;
-  --color-ink-soft: #55605a;
-  --color-ink-dim: #838c82;
+  --color-ink-soft: #4e5953;
+  --color-ink-dim: #7b847a;
 
+  /* Primary & secondary brand hues */
   --color-pine: #24493d;
-  --color-pine-tint: #e3ece6;
+  --color-pine-deep: #18352c;
+  --color-pine-tint: #e2ede6;
+
   --color-lake: #2b5f86;
-  --color-lake-tint: #e4edf3;
+  --color-lake-tint: #e2edf5;
 
-  --color-line: #ddd8c8;
+  /* Enriched companion hues */
+  --color-ochre: #a86b18;
+  --color-ochre-tint: #f5ead4;
 
-  --animate-rise: rise 0.7s ease both;
+  --color-clay: #9e472c;
+  --color-clay-tint: #f4e3dc;
+
+  --color-sage: #2b6f64;
+  --color-sage-tint: #dfeeeb;
+
+  --color-plum: #6d4682;
+  --color-plum-tint: #ede5f2;
+
+  /* Hairlines */
+  --color-line: #ddd7c5;
+  --color-line-strong: #c9c1ab;
+
+  --animate-rise: rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Same semantic names, re-balanced for a dark background. Every `bg-pine`,
-   `text-ink`, etc. utility in the app automatically follows these once the
-   `.dark` class is present — no component needs its own dark: variants
-   for color. */
+/* Re-balanced for dark canopy mode so every semantic token automatically
+   adapts without scattered dark: overrides across components. */
 .dark {
   --color-bg: #10160f;
-  --color-bg-alt: #161d15;
-  --color-surface: #1a221a;
+  --color-bg-alt: #161f16;
+  --color-surface: #19221a;
+  --color-surface-warm: #1d271e;
   --color-ink: #f1efe6;
-  --color-ink-soft: #b7c0b6;
-  --color-ink-dim: #7c8880;
+  --color-ink-soft: #b8c2b7;
+  --color-ink-dim: #7e8b82;
 
   --color-pine: #7fbfa0;
+  --color-pine-deep: #9ed4b8;
   --color-pine-tint: rgba(127, 191, 160, 0.14);
+
   --color-lake: #7ec0e6;
   --color-lake-tint: rgba(126, 192, 230, 0.14);
 
-  --color-line: #2a332c;
+  --color-ochre: #e4b663;
+  --color-ochre-tint: rgba(228, 182, 99, 0.14);
+
+  --color-clay: #e39378;
+  --color-clay-tint: rgba(227, 147, 120, 0.14);
+
+  --color-sage: #6ec4b6;
+  --color-sage-tint: rgba(110, 196, 182, 0.14);
+
+  --color-plum: #c49fd9;
+  --color-plum-tint: rgba(196, 159, 217, 0.14);
+
+  --color-line: #29342b;
+  --color-line-strong: #39483c;
 }
 
 @layer base {
@@ -67,32 +100,27 @@
   }
   body {
     @apply bg-bg text-ink font-body antialiased transition-colors duration-300;
+    background-image:
+      radial-gradient(ellipse 75% 50% at 12% 0%, color-mix(in oklab, var(--color-ochre) 8%, transparent), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 88% 8%, color-mix(in oklab, var(--color-lake) 8%, transparent), transparent 60%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      radial-gradient(ellipse 70% 50% at 14% 0%, rgba(228, 182, 99, 0.06), transparent 65%),
+      radial-gradient(ellipse 65% 45% at 88% 10%, rgba(126, 192, 230, 0.07), transparent 60%);
   }
   h1, h2, h3, h4 {
     @apply font-display font-medium tracking-tight leading-[1.1];
   }
-  ::selection { @apply bg-pine-tint text-pine; }
+  ::selection { @apply bg-ochre-tint text-pine-deep; }
   :focus-visible { @apply outline-2 outline-pine outline-offset-[3px] rounded; }
 }
 
-
 /* -------------------------------------------------------------------------
    Code explorer syntax colours.
-
-   Scoped to .code-toggle (the component's root) so each variable resolves
-   *inside* whichever theme is active — no stale light values when `.dark`
-   sits on an ancestor.
-
-   Structure:
-   - Keyword / tag / function / comment / punctuation / variable reuse your
-     existing tokens (pine, lake, ink-*), so they follow the site theme.
-   - The extra hues a code palette needs (class, string, number, property,
-     builtin) are new, tuned to sit on the warm paper background, and
-     re-balanced for dark.
 ------------------------------------------------------------------------- */
-
 .code-toggle {
-  /* from the site palette */
   --syn-keyword:   var(--color-pine);
   --syn-tag:       var(--color-pine);
   --syn-function:  var(--color-lake);
@@ -101,30 +129,17 @@
   --syn-punct:     var(--color-ink-soft);
   --syn-comment:   var(--color-ink-dim);
 
-  /* extra hues — light mode */
-  --syn-class:     #8a5a12; /* classes, components, types  (ochre)      */
-  --syn-string:    #9c4a2a; /* strings                     (clay)       */
-  --syn-number:    #7b4b94; /* numbers                     (plum)       */
-  --syn-constant:  #7b4b94; /* true / null / MAX_SIZE                   */
-  --syn-property:  #1f7a72; /* object keys, obj.prop       (teal)       */
-  --syn-attribute: #1f7a72; /* JSX / HTML attributes                    */
-  --syn-builtin:   #a03c5f; /* this, console, Math, JSON   (rose)       */
+  --syn-class:     var(--color-ochre);
+  --syn-string:    var(--color-clay);
+  --syn-number:    var(--color-plum);
+  --syn-constant:  var(--color-plum);
+  --syn-property:  var(--color-sage);
+  --syn-attribute: var(--color-sage);
+  --syn-builtin:   #a03c5f;
 }
 
 .dark .code-toggle {
-  --syn-class:     #e3b866;
-  --syn-string:    #e6a17f;
-  --syn-number:    #c9a4de;
-  --syn-constant:  #c9a4de;
-  --syn-property:  #6fcdc2;
-  --syn-attribute: #6fcdc2;
   --syn-builtin:   #eb8fb0;
-
-  /* If your dark-mode pine / lake tokens read too dim on the code
-     background, brighten them for code only: */
-  /* --syn-keyword:  #8ccfb0; */
-  /* --syn-tag:      #8ccfb0; */
-  /* --syn-function: #8dbde6; */
 }
 
 .code-toggle .tok-keyword   { color: var(--syn-keyword); }
@@ -144,32 +159,16 @@
 
 /* -------------------------------------------------------------------------
    Code panel surface.
-
-   Replaces the always-dark panel (#10160f) from your component CSS with
-   theme-aware colours: paper-white with a border in light mode, and your
-   dark tokens in dark mode. Tweak the variables to taste.
-
-   These rules are unlayered, so they win over your @layer components
-   styles without needing !important.
 ------------------------------------------------------------------------- */
-
 .code-toggle {
   --code-bg:          var(--color-surface);
   --code-fg:          var(--color-ink);
-  --code-border:      var(--color-line);   /* same border as .file-tree */
+  --code-border:      var(--color-line);
   --code-label-bg:    var(--color-bg-alt);
 }
 
-/* Optional: give dark mode its own panel colour instead of the surface token.
-.dark .code-toggle {
-  --code-bg:       #121815;
-  --code-label-bg: #18201c;
-}
-*/
-
-/* Panel + fallback snippet block: themed background, text and border */
 .code-toggle .code-pane,
-.code-toggle pre.code-block {
+.code-toggle .code-block {
   background: var(--code-bg);
   color: var(--code-fg);
   border: 1px solid var(--code-border);
@@ -186,37 +185,35 @@
   color: var(--color-ink-soft);
 }
 
-/* Scrollbars: identical to .file-tree (thin, line thumb on bg-alt track,
-   pine tint on hover) instead of the white-on-dark ones. */
 .code-toggle .code-pane-inner,
-.code-toggle pre.code-block {
+.code-toggle .code-block {
   background: transparent;
   scrollbar-width: thin;
   scrollbar-color: var(--color-line) var(--color-bg-alt);
   max-width: calc(100vw - 100px);
 }
 
-@media (width >= 40rem /* 640px */) {
- .code-toggle .code-pane-inner,
-.code-toggle pre.code-block  {
- max-width: 500px;
- }
+@media (width >= 40rem) {
+  .code-toggle .code-pane-inner,
+  .code-toggle .code-block {
+    max-width: 500px;
+  }
 }
 
 @media (width >= 768px) {
- .code-toggle .code-pane-inner,
- .code-toggle pre.code-block  {
- max-width: none;
- }
+  .code-toggle .code-pane-inner,
+  .code-toggle .code-block {
+    max-width: none;
+  }
 }
 
-.code-toggle pre.code-block {
+.code-toggle .code-block {
   background: var(--code-bg);
 }
 .code-toggle .code-pane-inner::-webkit-scrollbar,
 .code-toggle pre.code-block::-webkit-scrollbar {
-  width: 0.5rem;   /* w-2 */
-  height: 0.5rem;  /* h-2 */
+  width: 0.5rem;
+  height: 0.5rem;
 }
 .code-toggle .code-pane-inner::-webkit-scrollbar-track,
 .code-toggle pre.code-block::-webkit-scrollbar-track {
@@ -232,151 +229,446 @@
   background: color-mix(in oklab, var(--color-pine) 50%, transparent);
 }
 
-/* File-name label above the code */
-.code-toggle .code-block-label {
+/* Reinvented IDE-style file header bar pinned above the code */
+.code-toggle .code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.85rem;
   background: var(--code-label-bg);
+  border-bottom: 1px solid var(--code-border);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  flex-shrink: 0;
+}
+.code-toggle .code-header-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.code-toggle .code-header-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-toggle .code-header-dir {
+  color: var(--color-ink-dim);
+}
+.code-toggle .code-header-name {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+.code-toggle .code-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.code-toggle .code-header-lines {
+  color: var(--color-ink-dim);
+  font-size: 0.72rem;
+}
+.code-toggle .code-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--code-border);
+  background: var(--code-bg);
   color: var(--color-ink-soft);
-  border-color: var(--code-border);
-  border-radius: 0.375rem;
-  padding: 0.25rem 0.5rem;
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.code-toggle .code-copy-btn:hover {
+  color: var(--color-pine);
+  border-color: var(--color-pine);
 }
 
-
-
+/* Unlayered so it cleanly overrides Tailwind v4's built-in responsive
+   `.container` utility (which otherwise expands to 1280px/1536px inside
+   fixed elements like `.nav`). Keeps navbar and all sections identical
+   pixel-for-pixel at every viewport width. */
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+}
+@media (max-width: 640px) {
+  .container {
+    padding-inline: 1.5rem;
+  }
+}
 
 @layer components {
   /* Layout primitives */
-  .container { @apply max-w-[1120px] mx-auto px-8 max-[640px]:px-6; }
-  .page { @apply pt-32 pb-32 min-h-screen max-[640px]:pt-24 max-[640px]:pb-16; }
-  .section { @apply py-24 max-[640px]:py-12; }
-  .section-head { @apply mb-12; }
-  .h2 { @apply text-[clamp(1.9rem,3.6vw,2.6rem)]; }
-  .lede { @apply text-ink-soft text-[1.05rem] max-w-[60ch] mt-4; }
+  .page { @apply pt-32 pb-28 min-h-screen max-[640px]:pt-24 max-[640px]:pb-16; }
+  .section { @apply py-20 max-[640px]:py-12; }
+  .section-tight { @apply py-14 max-[640px]:py-10; }
+  .section-head { @apply mb-9; }
+  .section-kicker { @apply font-mono text-[0.78rem] text-ochre mb-2 inline-flex items-center gap-2; }
+  .h2 { @apply text-[clamp(1.9rem,3.6vw,2.65rem)] text-ink; }
+  .lede { @apply text-ink-soft text-[1.04rem] leading-relaxed max-w-[60ch] mt-3; }
 
-  /* Card */
-  .card { @apply bg-surface border border-line rounded-2xl shadow-sm; }
-  .card-hover { @apply transition-all duration-200 hover:-translate-y-1 hover:shadow-md hover:border-pine/30; }
+  /* Card surfaces */
+  .card {
+    @apply bg-surface/90 backdrop-blur-[2px] border border-line rounded-none;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--color-ink) 5%, transparent);
+  }
+  .card-hover {
+    @apply transition-all duration-200 hover:-translate-y-0.5 hover:border-pine/45;
+  }
+  .card-hover:hover {
+    box-shadow: 0 10px 28px -12px color-mix(in oklab, var(--color-pine) 18%, transparent);
+  }
 
   /* Buttons, chips, badges */
-  .btn { @apply inline-flex items-center gap-2 rounded-lg px-5 py-3 text-[0.95rem] border border-transparent transition-all duration-200 active:scale-[0.97]; }
-  .btn-primary { @apply bg-pine text-bg font-semibold hover:opacity-90; }
-  .btn-ghost { @apply bg-transparent border border-line text-ink hover:border-pine hover:text-pine; }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-[0.94rem] font-medium border border-transparent transition-all duration-200 active:scale-[0.98] cursor-pointer;
+  }
+  .btn-primary {
+    @apply bg-pine text-bg font-semibold hover:bg-pine-deep;
+  }
+  .dark .btn-primary {
+    @apply bg-pine text-[#0f1611] hover:bg-pine-deep;
+  }
+  .btn-ghost {
+    @apply bg-surface/70 border border-line-strong text-ink hover:border-pine hover:text-pine hover:bg-pine-tint/40;
+  }
 
-  .chip { @apply inline-flex items-center font-mono text-[0.76rem] text-pine bg-pine-tint rounded-full px-3 py-1; }
+  /* Semantic chips — richer category encoding */
+  .chip { @apply inline-flex items-center font-mono text-[0.75rem] text-pine bg-pine-tint rounded-full px-3 py-1; }
+  .chip-lake { @apply text-lake bg-lake-tint; }
+  .chip-ochre { @apply text-ochre bg-ochre-tint; }
+  .chip-clay { @apply text-clay bg-clay-tint; }
+  .chip-sage { @apply text-sage bg-sage-tint; }
+  .chip-plum { @apply text-plum bg-plum-tint; }
 
-  .badge { @apply inline-flex items-center gap-2 rounded-full px-4 py-2 text-[0.85rem] text-ink-soft border border-line; }
-  .badge-dot { @apply w-[7px] h-[7px] rounded-full bg-lake; }
-  .badge-time { @apply font-mono text-ink; }
+  /* Live clock badge */
+  .badge {
+    @apply inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[0.84rem] text-ink-soft border border-line bg-surface/80 backdrop-blur-xs;
+  }
+  .badge-dot {
+    @apply w-[7px] h-[7px] rounded-full bg-sage;
+    box-shadow: 0 0 0 3px var(--color-sage-tint);
+  }
+  .badge-time { @apply font-mono text-ink font-medium; }
 
-  /* Navigation — transparent over the hero so it visually fuses with it;
-     gains a background once the page scrolls past the hero. */
-  .nav { @apply fixed top-0 inset-x-0 z-40 h-20 flex items-center transition-colors duration-300 bg-transparent border-b border-transparent; }
-  .nav-scrolled { @apply bg-bg/85 backdrop-blur-md border-b border-line shadow-sm; }
-  .nav-inner { @apply w-full max-w-[1200px] mx-auto px-8 flex items-center justify-between max-[640px]:px-6; }
+  /* Navigation */
+  .nav {
+    @apply fixed top-0 inset-x-0 z-40 h-20 flex items-center transition-all duration-300 bg-transparent border-b border-transparent;
+  }
+  .nav-scrolled {
+    @apply bg-bg/85 backdrop-blur-md border-b border-line;
+    box-shadow: 0 4px 20px -10px color-mix(in oklab, var(--color-ink) 10%, transparent);
+  }
+  .nav-inner { @apply w-full max-w-[1120px] mx-auto px-8 flex items-center justify-between max-[640px]:px-6; }
 
-  .logo { @apply font-display text-[1.4rem] flex items-baseline gap-0.5 text-ink; }
-  .logo span { @apply text-pine; }
+  .logo { @apply font-display text-[1.45rem] flex items-baseline gap-0.5 text-ink tracking-tight; }
+  .logo span { @apply text-ochre; }
 
   .nav-links { @apply hidden min-[861px]:flex items-center gap-8; }
   .nav-link { @apply text-[0.92rem] text-ink-soft py-1.5 relative transition-colors duration-200 hover:text-ink; }
   .nav-link.active { @apply text-pine font-semibold; }
-  .nav-link.active::after { content: ''; @apply absolute left-0 right-0 -bottom-1 h-0.5 rounded-full bg-pine; }
+  .nav-link.active::after {
+    content: '';
+    @apply absolute left-0 right-0 -bottom-1 h-0.5 rounded-full bg-ochre;
+  }
 
   .nav-right { @apply flex items-center gap-2; }
-  .icon-btn { @apply w-[38px] h-[38px] rounded-full border border-line bg-surface text-ink flex items-center justify-center transition-all duration-150 hover:border-pine hover:text-pine active:scale-95; }
+  .icon-btn {
+    @apply w-[38px] h-[38px] rounded-full border border-line bg-surface/85 text-ink flex items-center justify-center transition-all duration-150 hover:border-pine hover:text-pine hover:bg-pine-tint/40 active:scale-95 cursor-pointer;
+  }
   .menu-toggle { @apply flex min-[861px]:hidden; }
 
-  .mobile-menu { @apply fixed inset-0 z-50 bg-bg flex flex-col justify-center p-12 animate-rise; }
+  .mobile-menu { @apply fixed inset-0 z-50 bg-bg/98 backdrop-blur-md flex flex-col justify-center p-12 animate-rise; }
   .mobile-menu-close { @apply absolute top-6 right-6; }
-  .mobile-menu a { @apply font-display text-[2.2rem] py-2.5 text-ink; }
+  .mobile-menu a { @apply font-display text-[2.2rem] py-2.5 text-ink hover:text-pine transition-colors; }
   .mobile-social { @apply flex gap-4 mt-8; }
 
-  /* Hero — fills the viewport together with the nav sitting on top of it */
-  .hero { @apply relative min-h-screen flex flex-col justify-center; }
-  .hero-content { @apply relative z-10; }
-  .hero h1 { @apply text-[clamp(2.8rem,7.5vw,5rem)] mt-6 text-ink; }
-  .hero-sub { @apply max-w-[560px] mt-6 text-[1.1rem] text-ink-soft; }
-  .hero-actions { @apply flex gap-4 mt-8 flex-wrap; }
-  .hero-note { @apply mt-6 text-[0.85rem] text-ink-dim max-w-[480px]; }
+  /* Full-viewport (100vh with navbar) Editorial Hero */
+  .hero-editorial {
+    @apply relative min-h-screen flex flex-col pt-24 pb-8 max-[640px]:pt-22 max-[640px]:pb-8;
+  }
+  .hero-editorial-inner {
+    @apply flex-1 w-full flex flex-col justify-between gap-6;
+  }
+  .hero-topbar {
+    @apply flex flex-wrap items-center justify-start gap-4 pb-5 border-b border-line;
+  }
+  .hero-topbar-meta {
+    @apply flex flex-wrap items-center gap-2.5 text-[0.86rem];
+  }
+  .hero-main-grid {
+    @apply my-auto py-4 grid grid-cols-1 lg:grid-cols-[1.25fr_0.75fr] gap-10 lg:gap-12 items-center;
+  }
+  .hero-centerpiece {
+    @apply py-2;
+  }
+  .hero-display {
+    @apply font-display font-medium text-[clamp(2.9rem,6.4vw,5.2rem)] leading-[0.98] tracking-[-0.025em] text-ink;
+  }
+  .hero-editorial-line {
+    @apply font-display text-[clamp(1.32rem,2.6vw,1.95rem)] leading-[1.26] text-ink-soft mt-5 max-w-[34ch];
+  }
+  .hero-editorial-line em {
+    @apply italic text-pine font-medium;
+  }
+  .hero-sub-editorial {
+    @apply max-w-[54ch] mt-5 text-[1rem] leading-relaxed text-ink-soft;
+  }
+  .hero-actions { @apply flex gap-3.5 mt-7 flex-wrap; }
+
+  /* Dedicated full-size hero photo slot (square corners to match site cards) */
+  .hero-photo-slot {
+    @apply relative w-full aspect-[4/5] max-h-[500px] border border-line bg-surface-warm/80 overflow-hidden hidden lg:block;
+  }
+  .hero-photo-placeholder {
+    @apply w-full h-full flex flex-col items-center justify-between p-6 relative;
+    background:
+      linear-gradient(155deg, color-mix(in oklab, var(--color-pine) 8%, transparent) 0%, transparent 55%, color-mix(in oklab, var(--color-ochre) 9%, transparent) 100%);
+  }
+  .hero-photo-placeholder::before {
+    content: '';
+    @apply absolute inset-3 border border-line/70 pointer-events-none;
+  }
+  .hero-photo-initials {
+    @apply m-auto font-display text-[4.5rem] leading-none text-pine/25 select-none;
+  }
+  .hero-photo-caption {
+    @apply font-mono text-[0.72rem] text-ink-dim tracking-wider;
+  }
+
+  .hero-bottombar {
+    @apply pt-5 border-t border-line flex flex-wrap items-center justify-between gap-4;
+  }
+  .hero-bottom-meta {
+    @apply flex flex-wrap items-center gap-x-6 gap-y-3;
+  }
+  .hero-inline-link {
+    @apply inline-flex items-center gap-1.5 text-[0.84rem] font-medium text-ink-soft hover:text-pine transition-colors;
+  }
+  .hero-scroll-cue {
+    @apply inline-flex items-center gap-2 font-mono text-[0.78rem] text-ink-dim hover:text-pine transition-colors;
+  }
+
+  /* Dedicated Now & Focus Section (Home) */
+  .now-grid {
+    @apply grid grid-cols-2 gap-6 max-[760px]:grid-cols-1;
+  }
+  .now-card {
+    @apply p-7 border-l-[3px] flex flex-col;
+  }
+  .now-card-title {
+    @apply font-display text-[1.35rem] leading-snug text-ink mt-4;
+  }
+  .now-card-detail {
+    @apply text-[0.94rem] text-ink-soft leading-relaxed mt-2.5;
+  }
+
+  /* Interactive Overlap Scheduler (rendered on Contact when toggled) */
+  .overlap-widget {
+    @apply bg-surface/90 backdrop-blur-[2px] border border-line rounded-none p-6 sm:p-7 flex flex-col justify-between;
+    box-shadow: 0 2px 12px -6px color-mix(in oklab, var(--color-ink) 8%, transparent);
+  }
+  .overlap-header {
+    @apply flex flex-wrap items-start justify-between gap-4;
+  }
+  .overlap-title {
+    @apply font-mono text-[0.76rem] text-ochre font-medium mb-1;
+  }
+  .overlap-summary {
+    @apply text-[0.95rem] text-ink leading-snug;
+  }
+  .overlap-tabs {
+    @apply inline-flex items-center gap-1 p-1 rounded-xl bg-bg-alt border border-line;
+  }
+  .overlap-tab {
+    @apply px-3 py-1.5 rounded-lg text-[0.8rem] font-medium text-ink-soft transition-all duration-150 hover:text-ink cursor-pointer;
+  }
+  .overlap-tab.active {
+    @apply bg-surface text-pine font-semibold shadow-xs border border-line/70;
+  }
+
+  .overlap-timeline-wrap { @apply mt-6; }
+  .overlap-row-labels {
+    @apply flex flex-wrap items-center justify-between gap-3 text-[0.82rem] text-ink mb-3;
+  }
+  .overlap-city { @apply inline-flex items-center gap-2; }
+  .overlap-grid-shell { @apply relative; }
+  .overlap-now-line {
+    @apply absolute -top-1 bottom-5 w-[2px] bg-ochre z-10 pointer-events-none;
+  }
+  .overlap-now-dot {
+    @apply absolute -top-1 -left-[3px] w-2 h-2 rounded-full bg-ochre;
+  }
+  .overlap-bars {
+    @apply grid grid-cols-24 gap-[3px] p-2 rounded-none bg-bg-alt/80 border border-line/80;
+  }
+  .overlap-cell {
+    @apply flex flex-col gap-[3px] py-0.5 rounded-xs transition-colors;
+  }
+  .overlap-cell.is-overlap {
+    @apply bg-ochre-tint/90;
+  }
+  .overlap-bar-mine {
+    @apply block h-3.5 rounded-[2px] bg-line/60;
+  }
+  .overlap-bar-mine.active { @apply bg-pine; }
+  .overlap-bar-theirs {
+    @apply block h-3.5 rounded-[2px] bg-line/60;
+  }
+  .overlap-bar-theirs.active { @apply bg-lake; }
+  .overlap-cell.is-overlap .overlap-bar-mine.active { @apply bg-pine; }
+  .overlap-cell.is-overlap .overlap-bar-theirs.active { @apply bg-ochre; }
+
+  .overlap-scale {
+    @apply flex justify-between font-mono text-[0.7rem] text-ink-dim mt-2 px-0.5;
+  }
+  .overlap-legend {
+    @apply flex flex-wrap items-center gap-4 mt-5 pt-4 border-t border-line/80 text-[0.78rem] text-ink-soft;
+  }
+  .overlap-legend-item { @apply inline-flex items-center gap-1.5; }
 
   .rise { @apply animate-rise motion-reduce:animate-none; }
 
-  /* Quick facts strip (homepage) */
-  .facts-strip { @apply grid grid-cols-4 gap-6 max-[760px]:grid-cols-2; }
-  .fact-tile { @apply p-6 text-left; }
-  .fact-tile-value { @apply font-display text-[1.6rem] text-pine; }
-  .fact-tile-label { @apply text-ink-soft text-[0.85rem] mt-1; }
-
-  /* Project / blog card grid */
+  /* Project card grid & Major/Minor groups */
+  .projects-group-head {
+    @apply pb-4 mb-7 border-b border-line flex flex-wrap items-baseline justify-between gap-2;
+  }
+  .projects-group-title {
+    @apply font-display text-[1.6rem] text-ink;
+  }
+  .projects-group-sub {
+    @apply text-[0.9rem] text-ink-dim;
+  }
   .card-grid { @apply grid grid-cols-3 gap-6 max-[900px]:grid-cols-2 max-[640px]:grid-cols-1; }
-  .project-card { @apply p-8 flex flex-col h-full; }
-  .project-card-period { @apply font-mono text-[0.74rem] text-ink-dim mb-1; }
-  .project-card h3 { @apply text-[1.3rem] mt-1; }
-  .project-card-summary { @apply text-ink-soft text-[0.94rem] mt-3 grow; }
+  .project-card { @apply p-7 flex flex-col h-full relative overflow-hidden; }
+  .project-card-bar { @apply absolute top-0 inset-x-0 h-[3px]; }
+  .project-card-period { @apply font-mono text-[0.74rem] text-ink-dim mb-1.5; }
+  .project-card h3 { @apply text-[1.32rem] mt-1 leading-snug text-ink; }
+  .project-card-summary { @apply text-ink-soft text-[0.94rem] leading-relaxed mt-3 grow; }
   .project-card-tags { @apply flex flex-wrap gap-1.5 mt-6; }
-  .project-card-cta { @apply flex items-center gap-1.5 mt-6 text-[0.88rem] font-semibold text-pine; }
+  .project-card-cta { @apply flex items-center gap-1.5 mt-5 pt-4 border-t border-line/70 text-[0.86rem] font-semibold text-pine; }
 
-  .timeline { @apply mt-16 border-t border-line; }
-  .timeline-row { @apply grid grid-cols-[90px_1fr] gap-6 py-6 border-b border-line max-[560px]:grid-cols-1 max-[560px]:gap-1; }
-  .timeline-year { @apply font-mono text-lake; }
-  .timeline-role { @apply font-semibold; }
-  .timeline-org { @apply text-pine text-[0.9rem] my-1; }
-  .timeline-detail { @apply text-ink-soft text-[0.92rem] max-w-[60ch]; }
+  /* Editorial about band on Home */
+  .home-about-panel {
+    @apply bg-surface-warm/90 border border-line rounded-none p-8 sm:p-10 grid grid-cols-1 md:grid-cols-[200px_1fr] gap-8 sm:gap-10 items-center;
+  }
+
+  /* Detailed Experience Timeline (About) */
+  .exp-section { @apply mt-20 pt-14 border-t border-line; }
+  .exp-timeline { @apply relative flex flex-col gap-6; }
+  .exp-entry { @apply grid grid-cols-[24px_1fr] gap-5 max-[640px]:grid-cols-1 max-[640px]:gap-0; }
+  .exp-rail {
+    @apply relative flex justify-center pt-7 max-[640px]:hidden;
+  }
+  .exp-rail::before {
+    content: '';
+    @apply absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-px bg-line;
+  }
+  .exp-entry:first-child .exp-rail::before { @apply top-7; }
+  .exp-entry:last-child .exp-rail::before { @apply bottom-[calc(100%-2.25rem)]; }
+  .exp-dot {
+    @apply relative z-10 w-3 h-3 rounded-full ring-4;
+  }
+  .exp-card {
+    @apply p-7 sm:p-8 border-l-[3px];
+  }
+  .exp-card-top {
+    @apply flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-line/80;
+  }
+  .exp-role {
+    @apply font-display text-[1.42rem] leading-snug text-ink;
+  }
+  .exp-org-row {
+    @apply flex flex-wrap items-center gap-2 text-[0.94rem] mt-1;
+  }
+  .exp-meta {
+    @apply flex flex-col items-end gap-1 font-mono text-[0.76rem] text-ink-dim max-[720px]:items-start;
+  }
+  .exp-meta-item {
+    @apply inline-flex items-center gap-1.5;
+  }
+  .exp-summary {
+    @apply text-[0.96rem] text-ink-soft leading-[1.7] mt-4 max-w-[68ch];
+  }
+  .exp-highlights {
+    @apply mt-4 space-y-2.5;
+  }
+  .exp-highlight-item {
+    @apply flex items-start gap-3 text-[0.92rem] text-ink-soft leading-relaxed;
+  }
+  .exp-bullet {
+    @apply w-1.5 h-1.5 rounded-full bg-ochre shrink-0 mt-2;
+  }
+  .exp-focus-wrap {
+    @apply mt-6 pt-4 border-t border-line/80 flex flex-wrap items-center gap-2.5;
+  }
+  .exp-focus-label {
+    @apply font-mono text-[0.74rem] text-ink-dim mr-1;
+  }
 
   /* About page */
-  .about-grid { @apply grid gap-16 max-[760px]:grid-cols-1 max-[760px]:gap-8 md:grid-cols-[270px_1fr]; }
-  .about-card { @apply flex flex-col items-center justify-center p-8 h-full max-h-110 text-center; }
+  .about-grid { @apply grid gap-12 max-[760px]:grid-cols-1 max-[760px]:gap-8 md:grid-cols-[280px_1fr] items-start; }
+  .about-card { @apply flex flex-col items-center justify-center p-7 text-center; }
 
-  .portrait { @apply w-[140px] h-[140px] mx-auto mb-6 rounded-full overflow-hidden border border-line bg-pine-tint flex items-center justify-center; }
+  .portrait {
+    @apply w-[136px] h-[136px] mx-auto mb-5 rounded-full overflow-hidden border-2 border-ochre/40 bg-pine-tint flex items-center justify-center;
+  }
   .portrait img { @apply w-full h-full object-cover; }
   .portrait-fallback { @apply font-display text-[2.4rem] text-pine; }
-  .portrait-sm { @apply w-14 h-14 m-0 rounded-lg shrink-0; }
+  .portrait-sm { @apply w-14 h-14 m-0 rounded-xl shrink-0 border border-line; }
   .portrait-sm .portrait-fallback { @apply text-xl; }
 
-  .fact { @apply flex justify-between w-full py-2.5 border-t border-line text-[0.9rem] text-left first:border-t-0; }
+  .fact { @apply flex justify-between gap-3 w-full py-2.5 border-t border-line text-[0.88rem] text-left first:border-t-0; }
   .fact-label { @apply text-ink-dim; }
-  .bio p { @apply text-ink-soft mb-6 max-w-[62ch]; }
+  .bio p { @apply text-ink-soft leading-[1.72] mb-5 max-w-[64ch]; }
 
-  .skill-group { @apply mt-8; }
-  .skill-group-label { @apply font-mono text-[0.78rem] text-ink-dim uppercase tracking-wider mb-2; }
+  .skill-group { @apply mt-7; }
+  .skill-group-label { @apply font-mono text-[0.76rem] text-ink-dim mb-2.5; }
   .skill-group-items { @apply flex flex-wrap gap-2; }
 
-  /* Blog */
-  .post-list { @apply flex flex-col gap-6; }
-  .post-row { @apply p-8 block; }
-  .post-meta { @apply flex gap-4 font-mono text-[0.76rem] text-ink-dim mb-1; }
-  .post-meta .tag-accent { @apply text-lake; }
-  .post-row h3 { @apply text-[1.35rem] mt-1.5; }
-  .post-excerpt { @apply text-ink-soft text-[0.94rem] mt-1 max-w-[62ch]; }
+  /* Blog — editorial list with subtle hairline dividers */
+  .post-list { @apply flex flex-col border-t border-line; }
+  .post-row {
+    @apply py-7 px-5 -mx-5 border-b border-line block rounded-none transition-colors duration-200 hover:bg-surface/80;
+  }
+  .post-meta { @apply flex flex-wrap items-center gap-3 font-mono text-[0.76rem] text-ink-dim mb-2; }
+  .post-meta .tag-accent { @apply text-clay bg-clay-tint px-2.5 py-0.5 rounded-full; }
+  .post-row h3 { @apply text-[1.4rem] mt-1 text-ink transition-colors duration-200; }
+  .post-row:hover h3 { @apply text-pine; }
+  .post-excerpt { @apply text-ink-soft text-[0.95rem] leading-relaxed mt-2 max-w-[64ch]; }
 
-  .post-body { @apply p-12 max-[640px]:p-6; }
-  .post-body-meta { @apply flex gap-4 font-mono text-[0.8rem] text-ink-dim mb-4; }
-  .post-body h1 { @apply text-[clamp(1.8rem,4vw,2.4rem)] mb-6; }
-  .post-body p { @apply text-ink-soft max-w-[68ch] mb-6; }
-  .back-link { @apply inline-flex items-center gap-1.5 text-pine text-[0.9rem] mb-8 font-semibold; }
+  .post-body { @apply p-10 sm:p-12 max-[640px]:p-6; }
+  .post-body-meta { @apply flex flex-wrap items-center gap-3 font-mono text-[0.8rem] text-ink-dim mb-5; }
+  .post-body h1 { @apply text-[clamp(1.85rem,4vw,2.5rem)] mb-7; }
+  .post-body p { @apply text-ink-soft leading-[1.75] max-w-[66ch] mb-6; }
+  .back-link { @apply inline-flex items-center gap-1.5 text-pine text-[0.9rem] mb-8 font-semibold hover:text-ochre transition-colors; }
 
   /* Project detail */
-  .detail-head { @apply mb-12; }
-  .detail-head h1 { @apply text-[clamp(2rem,4.5vw,3rem)] mt-4; }
-  .detail-tags { @apply flex flex-wrap gap-2 mt-6; }
-  .detail-body { @apply p-12 max-[640px]:p-6; }
-  .detail-body p { @apply text-ink-soft mb-6 max-w-[68ch]; }
-  .detail-note { @apply text-ink-dim text-[0.88rem] mt-6; }
-  .detail-links { @apply flex gap-4 mt-8 flex-wrap items-start; }
-
+  .detail-head { @apply mb-10; }
+  .detail-head h1 { @apply text-[clamp(2rem,4.5vw,3rem)] mt-3; }
+  .detail-tags { @apply flex flex-wrap gap-2 mt-5; }
+  .detail-body { @apply p-10 sm:p-12 max-[640px]:p-6; }
+  .detail-body p { @apply text-ink-soft leading-[1.72] mb-6 max-w-[66ch]; }
+  .detail-note { @apply text-ochre text-[0.88rem] mt-6 font-medium; }
+  .detail-links { @apply flex gap-3.5 mt-8 flex-wrap items-start; }
 
   .code-toggle summary { @apply list-none inline-flex items-center gap-1.5 [&::-webkit-details-marker]:hidden; }
   .code-toggle summary .chevron { @apply transition-transform duration-200; }
   .code-toggle[open] summary .chevron { @apply rotate-180; }
-  .code-block { @apply mt-4 bg-[#10160f] text-[#f1efe6] rounded-lg p-6 overflow-x-auto font-mono text-[0.86rem] leading-relaxed; }
-  .code-block-label { @apply font-mono text-[0.75rem] text-ink-dim mb-2; }
+  .code-block { @apply mt-4 bg-[#10160f] text-[#f1efe6] rounded-none overflow-hidden font-mono text-[0.86rem] leading-relaxed; }
+  .code-block-body { @apply overflow-x-auto py-3 px-0; }
 
   .code-explorer-status { @apply flex items-center gap-2 mt-4 text-ink-soft text-[0.88rem]; }
   .code-explorer { @apply mt-4 mx-auto flex gap-4 flex-wrap; }
 
-  /* Fixed-size, scrollable file tree with a themed (light) scrollbar. */
   .file-tree {
-    @apply w-[240px] h-[420px] shrink-0 border border-line rounded-lg py-2 overflow-y-auto bg-bg
+    @apply w-[240px] h-[420px] shrink-0 border border-line rounded-none py-2 overflow-y-auto bg-bg
       max-[640px]:w-full
       [scrollbar-width:thin] [scrollbar-color:var(--color-line)_var(--color-bg-alt)]
       [&::-webkit-scrollbar]:w-2
@@ -391,23 +683,14 @@
   .file-tree-row-active { @apply bg-pine-tint text-pine font-medium; }
   .file-tree-row-locked { @apply opacity-40 cursor-not-allowed hover:bg-transparent hover:text-ink-soft; }
 
-  /* Fixed-size code viewer — same height as the file tree so the two panes
-     line up, and a fixed width of its own rather than stretching to fill
-     the remaining space. Shows "Select a file…" until one is picked, then
-     scrolls internally if the file is longer than the box, with a themed
-     (dark) scrollbar. */
-.code-pane {
-
-  @apply h-[420px] bg-[#10160f] text-[#f1efe6] rounded-lg overflow-hidden
-
-         max-[640px]:w-full max-w-[calc(100vw-100px)] sm:max-w-[500px] md:max-w-[600px]
-
-         lg:flex-1 xl:max-w-200;
-
-}
+  .code-pane {
+    @apply h-[420px] flex flex-col bg-[#10160f] text-[#f1efe6] rounded-none overflow-hidden
+      max-[640px]:w-full max-w-[calc(100vw-100px)] sm:max-w-[500px] md:max-w-[600px]
+      lg:flex-1 xl:max-w-200;
+  }
   .code-pane-status { @apply w-full h-full flex items-center justify-center gap-2 px-6 text-center text-[#a9b6ac] text-[0.88rem]; }
   .code-pane-inner {
-    @apply w-full h-full overflow-auto p-6
+    @apply w-full flex-1 min-h-0 overflow-auto py-2.5 px-0
       [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.18)_transparent]
       [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar]:h-2
       [&::-webkit-scrollbar-track]:bg-transparent
@@ -416,30 +699,70 @@
   }
   .code-pane-inner pre { @apply font-mono text-[0.86rem] leading-relaxed whitespace-pre; }
 
+  /* Editor-style line numbers & preserved indentation inside code views */
+  .code-lines {
+    display: block;
+    min-width: max-content;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+  .code-line {
+    display: flex;
+    align-items: baseline;
+  }
+  .code-line:hover {
+    background: color-mix(in oklab, var(--color-pine) 6%, transparent);
+  }
+  .code-line-num {
+    @apply inline-block w-10 pr-2.5 mr-3 text-right select-none shrink-0 text-[0.76rem] text-ink-dim border-r border-line/70;
+    font-variant-numeric: tabular-nums;
+  }
+  .code-line-text {
+    white-space: pre;
+    padding-right: 1rem;
+    flex: 1 0 auto;
+  }
+
   /* Contact */
-  .contact-grid { @apply grid grid-cols-[1fr_1.2fr] gap-16 max-[1024px]:grid-cols-1 max-[760px]:gap-8; }
-  .contact-links { @apply flex sm:flex-col gap-4 mt-6; }
-  .contact-link { @apply flex items-center gap-4 p-4 sm:p-6 rounded-full sm:rounded-lg transition-colors duration-200 hover:border-pine hover:text-pine; }
-  .contact-link-visible { @apply hidden sm:block }
+  .contact-grid { @apply grid grid-cols-[1fr_1.25fr] gap-12 max-[1024px]:grid-cols-1 max-[760px]:gap-8 items-start; }
+  .contact-links { @apply flex sm:flex-col gap-3.5; }
+  .contact-link {
+    @apply flex items-center gap-4 p-4 sm:px-5 sm:py-4 rounded-none transition-all duration-200 hover:border-pine hover:text-pine hover:bg-pine-tint/30;
+  }
+  .contact-link-visible { @apply hidden sm:block text-[0.94rem]; }
+  .tz-toggle-card {
+    @apply w-full rounded-none border border-line bg-surface-warm/90 p-5 transition-all duration-200 cursor-pointer hover:border-pine/55 hover:bg-surface;
+  }
+  .tz-toggle-card.active {
+    @apply border-pine bg-surface;
+    box-shadow: 0 8px 24px -14px color-mix(in oklab, var(--color-pine) 25%, transparent);
+  }
   .contact-form { @apply p-8; }
-  .field { @apply mb-6; }
-  .field label { @apply block text-[0.85rem] text-ink-soft mb-2; }
+  .field { @apply mb-5; }
+  .field label { @apply block text-[0.85rem] font-medium text-ink-soft mb-2; }
   .field input, .field textarea {
-    @apply w-full bg-bg border border-line rounded-lg px-3.5 py-3 text-ink font-body text-[0.95rem]
+    @apply w-full bg-bg border border-line rounded-lg px-3.5 py-3 text-ink font-body text-[0.95rem] transition-colors
       focus:outline-2 focus:outline-pine focus:outline-offset-1 focus:border-transparent;
   }
-  .field textarea { @apply resize-y min-h-[110px]; }
-  .form-note { @apply text-[0.85rem] mt-4; }
-  .form-note.error { @apply text-red-500; }
+  .field textarea { @apply resize-y min-h-[120px]; }
+  .form-note { @apply text-[0.86rem] mt-4; }
+  .form-note.error { @apply text-clay; }
   .form-note.success { @apply text-pine; }
 
   /* Footer / back to top */
-  .footer { @apply border-t border-line py-8 flex justify-between items-center text-[0.82rem] text-ink-dim flex-wrap gap-3; }
+  .footer {
+    @apply border-t border-line py-8 mt-8 flex justify-between items-center text-[0.84rem] text-ink-dim flex-wrap gap-3;
+  }
 
   .back-top {
-    @apply fixed bottom-7 right-7 z-30 w-[46px] h-[46px] rounded-full bg-pine text-bg border-none
-      flex items-center justify-center shadow-lg opacity-0 translate-y-2.5 pointer-events-none
-      transition-all duration-300;
+    @apply fixed bottom-7 right-7 z-30 w-[44px] h-[44px] rounded-full bg-pine text-bg border-none
+      flex items-center justify-center shadow-md opacity-0 translate-y-2.5 pointer-events-none
+      transition-all duration-300 hover:bg-pine-deep cursor-pointer;
+  }
+  .dark .back-top {
+    @apply text-[#0f1611];
   }
   .back-top.show { @apply opacity-100 translate-y-0 pointer-events-auto; }
 }

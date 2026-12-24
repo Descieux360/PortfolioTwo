@@ -1,39 +1,45 @@
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
 
-const PARTICLE_COUNT = 110;
-const FIELD_WIDTH = 16;
-const FIELD_DEPTH = 10;
-const FIELD_TOP = 8;
-const FIELD_BOTTOM = -8;
-const DRIFT_SPEED = 0.35;
-const WAVE_AMPLITUDE = 0.25;
-const WAVE_FREQUENCY = 0.3;
-const REPULSION_RADIUS = 2.2;
-const REPULSION_STRENGTH = 1.4;
-const RETURN_LERP = 0.06;
+// Lightweight 2D Canvas ambient particle field (~2KB, zero WebGL / Three.js overhead).
+// Pre-renders tiny radial dot sprites once per theme change so each frame is just
+// fast drawImage calls, pauses when the tab is hidden, and respects prefers-reduced-motion.
 
-//#FFD700 #D9B876
+const LIGHT_PALETTE = [
+  { color: '#b87a1e', alpha: 0.32 }, // sunlit ochre
+  { color: '#24493d', alpha: 0.22 }, // deep pine
+  { color: '#2b5f86', alpha: 0.24 }, // calm lake
+  { color: '#9e472c', alpha: 0.20 }, // warm clay
+];
 
-const PARTICLE_COLOR = '#FFD700';
-const LIGHT_OPACITY = 0.24;
-const DARK_OPACITY = 0.42;
+const DARK_PALETTE = [
+  { color: '#e8bc6b', alpha: 0.44 }, // warm gold dust
+  { color: '#7fbfa0', alpha: 0.34 }, // canopy pine
+  { color: '#7ec0e6', alpha: 0.34 }, // moonlight lake
+  { color: '#e39378', alpha: 0.28 }, // soft clay
+];
 
-function createDustTexture() {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  const gradient = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  gradient.addColorStop(0, 'rgba(255,255,255,1)');
-  gradient.addColorStop(0.4, 'rgba(255,255,255,0.6)');
-  gradient.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, size, size);
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.needsUpdate = true;
-  return texture;
+const SPRITE_SIZE = 24;
+const REPULSION_RADIUS = 120;
+const REPULSION_STRENGTH = 28;
+
+function createSprites(palette) {
+  return palette.map(({ color, alpha }) => {
+    const offscreen = document.createElement('canvas');
+    offscreen.width = SPRITE_SIZE;
+    offscreen.height = SPRITE_SIZE;
+    const ctx = offscreen.getContext('2d');
+    const half = SPRITE_SIZE / 2;
+
+    const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.45, color);
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+    return offscreen;
+  });
 }
 
 export default function ParticleField() {
@@ -41,167 +47,151 @@ export default function ParticleField() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const container = canvas.parentElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
 
-    const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(
-      50,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
-    camera.position.z = 12;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setClearColor(0x000000, 0);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
-    // Per-particle data, kept as flat arrays for performance
-    const basePositions = new Float32Array(PARTICLE_COUNT * 3);
-    const phases = new Float32Array(PARTICLE_COUNT);
-    const waveFreqs = new Float32Array(PARTICLE_COUNT);
-    const speeds = new Float32Array(PARTICLE_COUNT);
-    const offsets = new Float32Array(PARTICLE_COUNT * 2); // current repulsion offset (x, y)
+    const isDark = () => document.documentElement.classList.contains('dark');
+    let sprites = createSprites(isDark() ? DARK_PALETTE : LIGHT_PALETTE);
 
-    for (let i = 0; i < PARTICLE_COUNT; i++) {
-      basePositions[i * 3] = (Math.random() - 0.5) * FIELD_WIDTH;
-      basePositions[i * 3 + 1] = FIELD_BOTTOM + Math.random() * (FIELD_TOP - FIELD_BOTTOM);
-      basePositions[i * 3 + 2] = (Math.random() - 0.5) * FIELD_DEPTH;
-      phases[i] = Math.random() * Math.PI * 2;
-      waveFreqs[i] = WAVE_FREQUENCY * (0.7 + Math.random() * 0.6);
-      speeds[i] = DRIFT_SPEED * (0.6 + Math.random() * 0.8);
+    // Scale particle count gently with screen width so mobile stays ultra-light
+    const count = Math.min(60, Math.max(24, Math.floor(width / 26)));
+
+    const particles = Array.from({ length: count }, (_, i) => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      ox: 0,
+      oy: 0,
+      size: 6 + Math.random() * 10,
+      speedY: 10 + Math.random() * 14, // px per second upward drift
+      phase: Math.random() * Math.PI * 2,
+      swayAmp: 12 + Math.random() * 18,
+      swayFreq: 0.35 + Math.random() * 0.35,
+      spriteIndex: i % LIGHT_PALETTE.length,
+    }));
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reducedMotion) renderFrame(0, 0);
     }
 
-    const geometry = new THREE.BufferGeometry();
-    const drawPositions = new Float32Array(basePositions);
-    geometry.setAttribute('position', new THREE.BufferAttribute(drawPositions, 3));
+    resize();
 
-    const texture = createDustTexture();
-    const material = new THREE.PointsMaterial({
-      size: 0.16,
-      map: texture,
-      color: new THREE.Color(PARTICLE_COLOR),
-      transparent: true,
-      opacity: LIGHT_OPACITY,
-      blending: THREE.NormalBlending,
-      depthWrite: false,
-      sizeAttenuation: true,
-    });
-
-    const points = new THREE.Points(geometry, material);
-    scene.add(points);
-
-    // Gold dust needs more presence against the dark canopy background,
-    // and a lighter touch against the cream light background.
-    function applyThemeOpacity() {
-      const isDark = document.documentElement.classList.contains('dark');
-      material.opacity = isDark ? DARK_OPACITY : LIGHT_OPACITY;
+    const mouse = { x: -9999, y: -9999, active: false };
+    function onPointerMove(e) {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+      mouse.active = true;
     }
-    applyThemeOpacity();
-
-    const themeObserver = new MutationObserver(applyThemeOpacity);
-    themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class'],
-    });
-
-    // Mouse repulsion via a camera-facing plane at z = 0
-    const raycaster = new THREE.Raycaster();
-    const mouseNDC = new THREE.Vector2(-10, -10);
-    const repulsionPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-    const mouseWorld = new THREE.Vector3();
-    let hasMouse = false;
-
-    function handlePointerMove(event) {
-      const rect = container.getBoundingClientRect();
-      mouseNDC.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      mouseNDC.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-      hasMouse = true;
+    function onPointerLeave() {
+      mouse.active = false;
     }
-    function handlePointerLeave() {
-      hasMouse = false;
-    }
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerleave', handlePointerLeave);
 
-    function handleResize() {
-      const w = container.clientWidth;
-      const h = container.clientHeight;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
-    }
-    window.addEventListener('resize', handleResize);
+    function renderFrame(dt, elapsed) {
+      ctx.clearRect(0, 0, width, height);
 
-    const clock = new THREE.Clock();
-    let frameId;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
 
-    function animate() {
-      frameId = requestAnimationFrame(animate);
-      const dt = Math.min(clock.getDelta(), 0.05);
-      const t = clock.elapsedTime;
-
-      if (hasMouse) {
-        raycaster.setFromCamera(mouseNDC, camera);
-        raycaster.ray.intersectPlane(repulsionPlane, mouseWorld);
-      }
-
-      for (let i = 0; i < PARTICLE_COUNT; i++) {
-        const bi = i * 3;
-
-        basePositions[bi + 1] += speeds[i] * dt;
-        if (basePositions[bi + 1] > FIELD_TOP) {
-          basePositions[bi + 1] = FIELD_BOTTOM;
-          basePositions[bi] = (Math.random() - 0.5) * FIELD_WIDTH;
-          basePositions[bi + 2] = (Math.random() - 0.5) * FIELD_DEPTH;
+        if (dt > 0) {
+          p.y -= p.speedY * dt;
+          if (p.y < -p.size) {
+            p.y = height + p.size;
+            p.x = Math.random() * width;
+          }
         }
 
-        const wave = Math.sin(t * waveFreqs[i] + phases[i]) * WAVE_AMPLITUDE;
+        const sway = Math.sin(elapsed * p.swayFreq + p.phase) * p.swayAmp;
+        const baseX = p.x + sway;
+        const baseY = p.y;
 
         let targetOx = 0;
         let targetOy = 0;
-        if (hasMouse) {
-          const dx = basePositions[bi] + wave - mouseWorld.x;
-          const dy = basePositions[bi + 1] - mouseWorld.y;
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          if (dist < REPULSION_RADIUS && dist > 0.0001) {
+        if (mouse.active && dt > 0) {
+          const dx = baseX - mouse.x;
+          const dy = baseY - mouse.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq < REPULSION_RADIUS * REPULSION_RADIUS && distSq > 0.01) {
+            const dist = Math.sqrt(distSq);
             const force = (1 - dist / REPULSION_RADIUS) * REPULSION_STRENGTH;
             targetOx = (dx / dist) * force;
             targetOy = (dy / dist) * force;
           }
         }
 
-        const oi = i * 2;
-        offsets[oi] += (targetOx - offsets[oi]) * RETURN_LERP;
-        offsets[oi + 1] += (targetOy - offsets[oi + 1]) * RETURN_LERP;
+        p.ox += (targetOx - p.ox) * 0.08;
+        p.oy += (targetOy - p.oy) * 0.08;
 
-        drawPositions[bi] = basePositions[bi] + wave + offsets[oi];
-        drawPositions[bi + 1] = basePositions[bi + 1] + offsets[oi + 1];
-        drawPositions[bi + 2] = basePositions[bi + 2];
+        const drawX = baseX + p.ox - p.size / 2;
+        const drawY = baseY + p.oy - p.size / 2;
+        ctx.drawImage(sprites[p.spriteIndex], drawX, drawY, p.size, p.size);
       }
-
-      geometry.attributes.position.needsUpdate = true;
-      renderer.render(scene, camera);
     }
-    animate();
+
+    // Re-bake sprites when the user toggles light/dark theme
+    const themeObserver = new MutationObserver(() => {
+      sprites = createSprites(isDark() ? DARK_PALETTE : LIGHT_PALETTE);
+      if (reducedMotion) renderFrame(0, 0);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
+
+    if (reducedMotion) {
+      renderFrame(0, 0);
+      window.addEventListener('resize', resize, { passive: true });
+      return () => {
+        window.removeEventListener('resize', resize);
+        themeObserver.disconnect();
+      };
+    }
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let elapsed = 0;
+
+    function tick(now) {
+      rafId = requestAnimationFrame(tick);
+      if (document.hidden) {
+        lastTime = now;
+        return;
+      }
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      elapsed += dt;
+      renderFrame(dt, elapsed);
+    }
+
+    rafId = requestAnimationFrame(tick);
+
+    window.addEventListener('resize', resize, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
     return () => {
-      cancelAnimationFrame(frameId);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerleave', handlePointerLeave);
-      window.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
       themeObserver.disconnect();
-      geometry.dispose();
-      material.dispose();
-      texture.dispose();
-      renderer.dispose();
     };
   }, []);
 
   return (
-    <div className="fixed inset-0 -z-10 pointer-events-none">
-      <canvas ref={canvasRef} className="w-full h-full" />
+    <div className="fixed inset-0 -z-10 pointer-events-none" aria-hidden="true">
+      <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   );
 }

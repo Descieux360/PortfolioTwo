@@ -19,7 +19,7 @@ export default function BlogPost() {
         <div className="post-body-meta">
           <span>{post.date}</span>
           <span>{post.readTime} read</span>
-          <span className="text-lake">{post.tag}</span>
+          <span className="chip chip-clay">{post.tag}</span>
         </div>
         <h1>{post.title}</h1>
         {post.body.map((para, i) => <p key={i}>{para}</p>)}

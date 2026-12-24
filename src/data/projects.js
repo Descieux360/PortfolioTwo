@@ -11,6 +11,7 @@
 export const PROJECTS = [
   {
     slug: 'kally2',
+    tier: 'major',
     title: 'Kally2 — scheduling platform at Korollc',
     period: 'Internship, 2026',
     role: 'Frontend Engineering Intern',
@@ -30,6 +31,7 @@ export const PROJECTS = [
   },
   {
     slug: 'nura',
+    tier: 'major',
     title: 'NURA — Parentalité Positive',
     period: 'UNICEF Cameroon innovation challenge, 2026',
     role: 'Co-founder & Lead Frontend Developer',
@@ -57,6 +59,7 @@ export const PROJECTS = [
   },
   {
     slug: 'weather',
+    tier: 'major',
     title: 'Weather',
     period: 'Personal project, 2026',
     role: 'Developer',
@@ -87,6 +90,7 @@ export const PROJECTS = [
   },
   {
     slug: 'movie-explorer',
+    tier: 'major',
     title: 'Movie Explorer',
     period: 'Personal project, 2026',
     role: 'Developer',
@@ -113,6 +117,7 @@ export const PROJECTS = [
   },
   {
     slug: 'product-list-cart',
+    tier: 'minor',
     title: 'Product List with Cart',
     period: 'Frontend Mentor challenge, 2026',
     role: 'Developer',
@@ -139,6 +144,7 @@ export const PROJECTS = [
   },
   {
     slug: 'roadmap-tracker',
+    tier: 'minor',
     title: 'DSA + frontend roadmap tracker',
     period: 'Personal tool, 2026',
     role: 'Developer',
@@ -161,6 +167,7 @@ export const PROJECTS = [
   },
   {
     slug: 'portfolio',
+    tier: 'major',
     title: 'Portfolio',
     period: 'Personal project, 2026',
     role: 'Developer',
@@ -180,6 +187,7 @@ export const PROJECTS = [
   },
   {
     slug: 'ecommerce-product-page',
+    tier: 'minor',
     title: 'Frontend Mentor: E-commerce product page',
     period: 'Frontend Mentor challenge',
     role: 'Developer',
@@ -198,6 +206,7 @@ export const PROJECTS = [
   },
   {
     slug: 'create-account-classes',
+    tier: 'minor',
     title: 'Create an account with ES6 classes',
     period: 'Practice project',
     role: 'Developer',

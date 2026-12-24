@@ -17,10 +17,13 @@ export default function ProjectDetail() {
       <Link to="/projects" className="back-link"><ArrowLeft size={15} /> All projects</Link>
 
       <div className="detail-head">
-        <div className="project-card-period">{project.period} · {project.role}</div>
+        <div className="flex flex-wrap items-center gap-3 font-mono text-[0.78rem]">
+          <span className="text-ink-dim">{project.period}</span>
+          <span className="chip chip-ochre">{project.role}</span>
+        </div>
         <h1>{project.title}</h1>
         <div className="detail-tags">
-          {project.tags.map((t) => <span className="chip" key={t}>{t}</span>)}
+          {project.tags.map((t) => <span className="chip chip-lake" key={t}>{t}</span>)}
         </div>
       </div>
 
@@ -41,11 +44,10 @@ export default function ProjectDetail() {
             </a>
           )}
           <div className="basis-full">
-            {/* Added proprietary and liveUrl props here */}
-            <CodeExplorer 
-              repoUrl={project.links.repo} 
+            <CodeExplorer
+              repoUrl={project.links.repo}
               fallback={project.codeSnippet}
-              proprietary={project.proprietary} 
+              proprietary={project.proprietary}
               liveUrl={project.links.live}
             />
           </div>

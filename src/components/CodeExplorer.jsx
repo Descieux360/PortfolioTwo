@@ -1,5 +1,27 @@
 import React, { useMemo, useState } from 'react';
-import { Folder, FolderOpen, File, Lock, Code2, ChevronDown, Loader2, ExternalLink } from 'lucide-react';
+import {
+  Folder,
+  FolderOpen,
+  File,
+  FileCode2,
+  Code,
+  Hash,
+  Braces,
+  FileText,
+  Terminal,
+  Settings,
+  Database,
+  GitBranch,
+  Package,
+  Image as ImageIcon,
+  Lock,
+  Code2,
+  ChevronDown,
+  Loader2,
+  ExternalLink,
+  Copy,
+  Check,
+} from 'lucide-react';
 
 /* ==========================================================================
    Syntax highlighting
@@ -353,14 +375,43 @@ function highlight(code, lang) {
   return [['plain', code]];
 }
 
+function splitTokensByLine(tokens) {
+  const lines = [[]];
+  for (const [type, text] of tokens) {
+    const parts = text.replace(/\r\n?/g, '\n').split('\n');
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0) lines.push([]);
+      if (parts[i]) lines[lines.length - 1].push([type, parts[i]]);
+    }
+  }
+  return lines;
+}
+
 function HighlightedCode({ code, lang }) {
-  const tokens = useMemo(() => highlight(code, lang), [code, lang]);
+  const lines = useMemo(() => {
+    if (!code) return [];
+    return splitTokensByLine(highlight(code, lang));
+  }, [code, lang]);
+
+  if (!lines.length) return null;
+
   return (
-    <>
-      {tokens.map(([type, text], i) =>
-        type === 'plain' ? text : <span key={i} className={`tok-${type}`}>{text}</span>
-      )}
-    </>
+    <div className="code-lines" role="region" aria-label="Source code">
+      {lines.map((lineTokens, lineIdx) => (
+        <div key={lineIdx} className="code-line">
+          <span className="code-line-num" aria-hidden="true">
+            {lineIdx + 1}
+          </span>
+          <span className="code-line-text">
+            {lineTokens.length === 0
+              ? '\u00A0'
+              : lineTokens.map(([type, text], i) =>
+                  type === 'plain' ? text : <span key={i} className={`tok-${type}`}>{text}</span>
+                )}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -435,6 +486,119 @@ function sortedChildren(node) {
   });
 }
 
+/* ---------- Standard editor-style inline SVG language icons (zero extra deps) ---------- */
+
+function JsIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+      {/* Crisp geometric J + S vector paths matching VS Code Seti JS icon */}
+      <path
+        d="M9.6 5.5V15.4C9.6 17.6 8.3 18.8 6.1 18.8C4.6 18.8 3.4 18.2 2.6 17.1L4.3 15.6C4.8 16.3 5.3 16.6 6.0 16.6C6.9 16.6 7.3 16.1 7.3 15.1V5.5H9.6Z"
+        fill="#E5B80B"
+      />
+      <path
+        d="M21.2 14.9C21.2 17.4 19.2 18.9 16.3 18.9C14.1 18.9 12.4 18.0 11.4 16.5L13.3 15.2C14.0 16.2 15.0 16.8 16.4 16.8C17.8 16.8 18.7 16.2 18.7 15.2C18.7 14.3 18.1 13.8 16.4 13.2L15.4 12.8C13.1 12.0 11.9 10.9 11.9 8.9C11.9 6.6 13.8 5.2 16.4 5.2C18.3 5.2 19.7 5.9 20.7 7.2L18.9 8.5C18.2 7.7 17.4 7.3 16.4 7.3C15.2 7.3 14.4 7.8 14.4 8.7C14.4 9.5 15.0 10.0 16.6 10.6L17.6 11.0C20.0 11.8 21.2 12.9 21.2 14.9Z"
+        fill="#E5B80B"
+      />
+    </svg>
+  );
+}
+
+function TsIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+      <path
+        d="M11.6 7.6H7.9V18.6H5.5V7.6H1.8V5.5H11.6V7.6Z"
+        fill="#3178C6"
+      />
+      <path
+        d="M22.0 14.9C22.0 17.4 20.0 18.9 17.1 18.9C14.9 18.9 13.2 18.0 12.2 16.5L14.1 15.2C14.8 16.2 15.8 16.8 17.2 16.8C18.6 16.8 19.5 16.2 19.5 15.2C19.5 14.3 18.9 13.8 17.2 13.2L16.2 12.8C13.9 12.0 12.7 10.9 12.7 8.9C12.7 6.6 14.6 5.2 17.2 5.2C19.1 5.2 20.5 5.9 21.5 7.2L19.7 8.5C19.0 7.7 18.2 7.3 17.2 7.3C16.0 7.3 15.2 7.8 15.2 8.7C15.2 9.5 15.8 10.0 17.4 10.6L18.4 11.0C20.8 11.8 22.0 12.9 22.0 14.9Z"
+        fill="#3178C6"
+      />
+    </svg>
+  );
+}
+
+function ReactIcon({ color = '#61DAFB' }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+      <circle cx="12" cy="12" r="2.1" fill={color} />
+      <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke={color} strokeWidth="1.5" />
+      <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke={color} strokeWidth="1.5" transform="rotate(60 12 12)" />
+      <ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke={color} strokeWidth="1.5" transform="rotate(120 12 12)" />
+    </svg>
+  );
+}
+
+function HtmlIcon() {
+  return <Code size={15} strokeWidth={2.2} className="shrink-0 text-[#E34F26]" aria-hidden="true" />;
+}
+
+function CssIcon({ color = '#2965F1' }) {
+  return <Hash size={15} strokeWidth={2.2} style={{ color }} className="shrink-0" aria-hidden="true" />;
+}
+
+function PythonIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" className="shrink-0" aria-hidden="true">
+      <path d="M11.9 2C7.4 2 7.7 4 7.7 4v2.1h4.3v.6H6s-3-.3-3 4.3c0 4.6 2.6 4.4 2.6 4.4h1.5v-2.1s-.1-2.6 2.5-2.6h4.3s2.4 0 2.4-2.3V4.5S16.7 2 11.9 2zm-2.4 1.4a.8.8 0 110 1.6.8.8 0 010-1.6z" fill="#3776AB" />
+      <path d="M12.1 22c4.5 0 4.2-2 4.2-2v-2.1H12v-.6h6s3 .3 3-4.3c0-4.6-2.6-4.4-2.6-4.4h-1.5v2.1s.1 2.6-2.5 2.6h-4.3s-2.4 0-2.4 2.3v3.9S7.3 22 12.1 22zm2.4-1.4a.8.8 0 110-1.6.8.8 0 010 1.6z" fill="#FFD43B" />
+    </svg>
+  );
+}
+
+function MarkdownIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden="true">
+      <rect x="2" y="4" width="20" height="16" rx="2" stroke="#519ABA" strokeWidth="1.8" />
+      <path d="M5.5 15.5v-7l3 3.5 3-3.5v7M16.5 8.5v7m0 0l-2.3-2.3m2.3 2.3l2.3-2.3" stroke="#519ABA" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function FileIcon({ filename }) {
+  const lower = filename.toLowerCase();
+  const ext = lower.includes('.') ? lower.split('.').pop() : '';
+
+  if (lower === 'package.json' || lower === 'package-lock.json') {
+    return <Package size={15} className="shrink-0 text-[#CB3837]" aria-hidden="true" />;
+  }
+  if (lower.startsWith('.git')) {
+    return <GitBranch size={15} className="shrink-0 text-[#F05032]" aria-hidden="true" />;
+  }
+  if (['js', 'mjs', 'cjs'].includes(ext)) return <JsIcon />;
+  if (ext === 'ts') return <TsIcon />;
+  if (ext === 'jsx') return <ReactIcon color="#61DAFB" />;
+  if (ext === 'tsx') return <ReactIcon color="#3178C6" />;
+  if (ext === 'html' || ext === 'htm') return <HtmlIcon />;
+  if (ext === 'css') return <CssIcon />;
+  if (['scss', 'sass', 'less'].includes(ext)) return <CssIcon color="#CC6699" />;
+  if (ext === 'py') return <PythonIcon />;
+  if (ext === 'md' || ext === 'mdx' || lower === 'readme') return <MarkdownIcon />;
+  if (ext === 'json' || ext === 'jsonc') {
+    return <Braces size={15} className="shrink-0 text-[#E5B94C]" aria-hidden="true" />;
+  }
+  if (['sh', 'bash', 'zsh', 'fish', 'ps1'].includes(ext) || lower === 'dockerfile' || lower === 'makefile') {
+    return <Terminal size={15} className="shrink-0 text-[#4EAA25]" aria-hidden="true" />;
+  }
+  if (['yml', 'yaml', 'toml', 'ini', 'cfg', 'conf', 'env', 'editorconfig'].includes(ext) || lower.startsWith('.env') || lower.includes('config')) {
+    return <Settings size={15} className="shrink-0 text-ink-dim" aria-hidden="true" />;
+  }
+  if (ext === 'sql' || ext === 'graphql' || ext === 'gql') {
+    return <Database size={15} className="shrink-0 text-[#336791]" aria-hidden="true" />;
+  }
+  if (['svg', 'png', 'jpg', 'jpeg', 'webp', 'ico', 'gif'].includes(ext)) {
+    return <ImageIcon size={15} className="shrink-0 text-[#A074C4]" aria-hidden="true" />;
+  }
+  if (['txt', 'rst'].includes(ext) || ['license', 'changelog'].includes(lower)) {
+    return <FileText size={15} className="shrink-0 text-ink-soft" aria-hidden="true" />;
+  }
+  if (['c', 'h', 'cc', 'cpp', 'hpp', 'cs', 'kt', 'kts', 'swift', 'xml', 'go', 'rs', 'java', 'php', 'rb', 'vue', 'svelte', 'astro'].includes(ext)) {
+    return <FileCode2 size={15} className="shrink-0 text-lake" aria-hidden="true" />;
+  }
+  return <File size={15} className="shrink-0 text-ink-dim" aria-hidden="true" />;
+}
+
 function TreeNode({ node, depth, onSelectFile, selectedPath }) {
   const [open, setOpen] = useState(depth === 0);
   const indent = { paddingLeft: `${depth * 14 + 10}px` };
@@ -444,8 +608,8 @@ function TreeNode({ node, depth, onSelectFile, selectedPath }) {
       <div>
         {node.name && (
           <button type="button" className="file-tree-row" style={indent} onClick={() => setOpen((o) => !o)}>
-            {open ? <FolderOpen size={14} /> : <Folder size={14} />}
-            {node.name}
+            {open ? <FolderOpen size={14} className="shrink-0 text-ochre" /> : <Folder size={14} className="shrink-0 text-ochre" />}
+            <span className="truncate">{node.name}</span>
           </button>
         )}
         {open && sortedChildren(node).map((child) => (
@@ -468,8 +632,8 @@ function TreeNode({ node, depth, onSelectFile, selectedPath }) {
         style={indent}
         title="Preview isn't available for this file type"
       >
-        <Lock size={13} />
-        {node.name}
+        <Lock size={13} className="shrink-0" />
+        <span className="truncate">{node.name}</span>
       </div>
     );
   }
@@ -481,9 +645,51 @@ function TreeNode({ node, depth, onSelectFile, selectedPath }) {
       className={`file-tree-row${selectedPath === node.path ? ' file-tree-row-active' : ''}`}
       onClick={() => onSelectFile(node.path)}
     >
-      <File size={14} />
-      {node.name}
+      <FileIcon filename={node.name} />
+      <span className="truncate">{node.name}</span>
     </button>
+  );
+}
+
+function CodeHeader({ path, code }) {
+  const [copied, setCopied] = useState(false);
+  const parts = (path || '').split('/');
+  const fileName = parts.pop() || '';
+  const dirPath = parts.join('/');
+  const lineCount = code ? code.replace(/\r\n?/g, '\n').split('\n').length : 0;
+
+  const handleCopy = async () => {
+    if (!code) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Clipboard may be unavailable in restricted contexts
+    }
+  };
+
+  return (
+    <div className="code-header">
+      <div className="code-header-file">
+        <FileIcon filename={fileName} />
+        <span className="code-header-path">
+          {dirPath && <span className="code-header-dir">{dirPath}/</span>}
+          <span className="code-header-name">{fileName}</span>
+        </span>
+      </div>
+      <div className="code-header-actions">
+        {lineCount > 0 && (
+          <span className="code-header-lines">{lineCount} {lineCount === 1 ? 'line' : 'lines'}</span>
+        )}
+        {code && (
+          <button type="button" onClick={handleCopy} className="code-copy-btn" aria-label="Copy code">
+            {copied ? <Check size={13} /> : <Copy size={13} />}
+            <span>{copied ? 'Copied' : 'Copy'}</span>
+          </button>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -556,7 +762,7 @@ export default function CodeExplorer({ repoUrl, fallback, proprietary, liveUrl }
 
         {/* Proprietary Notification Banner */}
         {proprietary && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 mb-4 mt-2 rounded-lg bg-pine-tint border border-pine/20 text-ink-soft text-[0.88rem]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 mb-4 mt-2 rounded-none bg-pine-tint border border-pine/20 text-ink-soft text-[0.88rem]">
             <div className="flex items-center gap-2">
               <Lock size={16} className="text-pine shrink-0" />
               <span>
@@ -572,11 +778,13 @@ export default function CodeExplorer({ repoUrl, fallback, proprietary, liveUrl }
         )}
 
         {fallback && (
-          <div className="mt-2">
-            <div className="code-block-label">{fallback.label}</div>
-            <pre className="code-block">
-              <code><HighlightedCode code={fallback.code} lang={fallbackLang} /></code>
-            </pre>
+          <div className="code-block">
+            <CodeHeader path={fallback.label} code={fallback.code} />
+            {fallback.code && (
+              <div className="code-block-body">
+                <HighlightedCode code={fallback.code} lang={fallbackLang} />
+              </div>
+            )}
           </div>
         )}
       </details>
@@ -627,12 +835,12 @@ export default function CodeExplorer({ repoUrl, fallback, proprietary, liveUrl }
             )}
 
             {selectedPath && fileStatus === 'ready' && (
-              <div className="code-pane-inner">
-                <div className="code-block-label">{selectedPath}</div>
-                <pre>
-                  <code><HighlightedCode code={fileContent} lang={getLang(selectedPath)} /></code>
-                </pre>
-              </div>
+              <>
+                <CodeHeader path={selectedPath} code={fileContent} />
+                <div className="code-pane-inner">
+                  <HighlightedCode code={fileContent} lang={getLang(selectedPath)} />
+                </div>
+              </>
             )}
           </div>
         </div>

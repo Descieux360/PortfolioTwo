@@ -5,7 +5,7 @@ export default function Footer() {
   return (
     <footer className="footer container">
       <span>© {new Date().getFullYear()} {SITE.name}</span>
-      <span>Built with React &amp; Three.js</span>
+      <span>Built with React &amp; Vite</span>
     </footer>
   );
 }

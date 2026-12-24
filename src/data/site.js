@@ -4,23 +4,25 @@
 export const SITE = {
   name: 'Descieux Philippe Michel',
   initials: 'PD',
-  role: 'Frontend Developer',
-  employementRole: 'internship',
+  role: 'Technology & Product Engineering Intern',
+  employementRole: 'Internship',
   location: 'Yaoundé, Cameroon',
   timezone: 'Africa/Douala', // IANA zone used by the live clock in the hero
   timezoneLabel: 'WAT',
-  currentlyAt: 'Koro LLC',
+  currentlyAt: 'Cognitivv',
   tagline:
-    'Frontend developer building the interfaces underneath booking systems, learning tools, and the occasional experiment — currently at Koro LLC, remotely.',
+    'Building internal tooling, workflow automations, and calm web interfaces — currently Intern, Technology & Product Engineering at Cognitivv, remotely.',
   aboutIntro: [
-    "I'm a frontend developer working at the intersection of scheduling systems and everyday tools people actually rely on. At Koro LLC, I've been part of the team shipping Kally2, a Cal.com-based scheduling platform — building booking flows on top of Next.js, tRPC and Prisma inside a Turborepo monorepo built for multi-tenant teams.",
-    "I'm also the co-founder and lead frontend developer of NURA (Parentalité Positive), a parenting PWA with a retrieval-augmented chatbot on WhatsApp and web, submitted to a UNICEF Cameroon innovation challenge. Alongside that, I build small, focused apps — a weather app, a movie discovery app, a Frontend Mentor challenge — mostly to keep my fundamentals sharp between bigger projects.",
-    "I care most about the parts of frontend work that don't show up in a demo GIF: accessibility, test coverage and performance — the differentiators that don't get automated away.",
+    "I'm a software and frontend developer working across internal tooling, workflow automation, and web interfaces people rely on every day. Currently, I'm an Intern in Technology and Product Engineering at Cognitivv, where I build internal tools and automations, explore API and Model Context Protocol (MCP) integrations, and support business systems.",
+    "Previously, I spent eight months as a Frontend Developer Intern at Koro, contributing to end-to-end responsive web applications and shipping booking flows for Kally2 — a Cal.com-based scheduling platform built on Next.js, tRPC, and Prisma inside a Turborepo monorepo.",
+    "I'm also the co-founder and lead frontend developer of NURA (Parentalité Positive), a parenting PWA with a retrieval-augmented chatbot submitted to a UNICEF Cameroon innovation challenge, and I'm actively preparing to participate in Google Summer of Code (GSoC) 2027.",
+    "I care most about the parts of engineering that don't show up in a demo GIF: maintainability, accessibility, test coverage, and performance.",
   ],
   email: 'descieuxphilippecoder@gmail.com',
   github: 'https://github.com/descieux360',
   linkedin: 'https://www.linkedin.com/in/descieuxphilippemichel',
-  // Drop a square photo (roughly 500×500px works well) at /public/profile.jpg
-  // and it will show up automatically — see README.md.
   photo: '/profile.jpg',
+  // Drop a full-size portrait (e.g. /hero.jpg in public/) and set this path
+  // to display it automatically in the hero section.
+  heroPhoto: null,
 };

@@ -1,5 +1,4 @@
-import React from 'react';
-import Card from '../components/Card.jsx';
+import { Link } from 'react-router-dom';
 import { POSTS } from '../data/posts.js';
 
 export default function Blog() {
@@ -12,7 +11,7 @@ export default function Blog() {
 
       <div className="post-list">
         {POSTS.map((post) => (
-          <Card to={`/blog/${post.slug}`} hover key={post.slug} className="post-row">
+          <Link to={`/blog/${post.slug}`} key={post.slug} className="post-row">
             <div className="post-meta">
               <span>{post.date}</span>
               <span>{post.readTime} read</span>
@@ -20,7 +19,7 @@ export default function Blog() {
             </div>
             <h3>{post.title}</h3>
             <p className="post-excerpt">{post.excerpt}</p>
-          </Card>
+          </Link>
         ))}
       </div>
     </div>

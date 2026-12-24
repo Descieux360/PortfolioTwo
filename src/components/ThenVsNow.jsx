@@ -1,88 +1,82 @@
+import { ArrowUpRight, Code2, GitBranch } from 'lucide-react';
 
-import { ArrowRight, Code2, GitBranch } from "lucide-react";
-
-// Add your real NURA demo URL when ready.
-// Leave empty to hide the link until then.
-const NURA_DEMO_URL = "https://positive-parenting-xi.vercel.app/";
+const NURA_DEMO_URL = 'https://positive-parenting-xi.vercel.app/';
 
 const rows = [
   {
-    label: "01 / Role",
+    label: 'Role',
+    accent: 'text-pine',
     before: [
-      "L1 Software Engineering student learning JavaScript and React",
-      "Looking for my first internship and trying to make my projects count",
+      'L1 Software Engineering student learning JavaScript and React',
+      'Looking for my first internship and trying to make my projects count',
     ],
     after: [
-      "Frontend Engineering Intern at Koro LLC, a Santa Clara company",
-      "Two contracts since April 30, 2026",
-      "Co-founded NURA, a parenting PWA project",
+      'Intern, Technology and Product Engineering at Cognitivv (Alamo, CA · Remote, Nov 2026 – Present)',
+      'Completed an 8-month Frontend Developer internship at Koro (Apr – Nov 2026)',
+      'Co-founded NURA, a parenting PWA project',
     ],
   },
   {
-    label: "02 / Stack",
+    label: 'Stack',
+    accent: 'text-lake',
     before: [
-      "JavaScript (ES6+), React, HTML and CSS",
-      "Git and GitHub",
-      "Browser-based applications and localStorage",
+      'JavaScript (ES6+), React, HTML and CSS',
+      'Git and GitHub',
+      'Browser-based applications and localStorage',
     ],
     after: [
-      "TypeScript, React and Next.js 16",
-      "tRPC, Prisma, PostgreSQL and Supabase",
-      "Microsoft Graph, Vercel Cron and Cloudflare Workers",
-      "Notion, Telegram and pgvector",
+      'TypeScript, React and Next.js 16',
+      'tRPC, Prisma, PostgreSQL and Supabase',
+      'Model Context Protocol (MCP), API integrations and workflow automation',
+      'Microsoft Graph, Vercel Cron, Cloudflare Workers, Notion, Telegram and pgvector',
     ],
   },
   {
-    label: "03 / Projects",
+    label: 'Projects',
+    accent: 'text-ochre',
     before: [
-      "Smart Cart: cart state, quantity management, pricing rules, discounts and localStorage",
-      "Product List: responsive product listing and event-driven interactions",
+      'Smart Cart: cart state, quantity management, pricing rules, discounts and localStorage',
+      'Product List: responsive product listing and event-driven interactions',
     ],
     after: [
-      "Kally2: team-scheduling logic and Vitest tests in a Cal.com-based monorepo",
-      "Speed-to-Lead: Microsoft Graph integration for a Merry Maids franchise, using Next.js API routes, Supabase and Vercel Cron",
-      "Follow-up digest: Notion, Cloudflare Workers and Telegram; automated daily and moved to company-owned accounts",
-      "NURA: parenting PWA with a RAG chatbot, built with React, TypeScript, Supabase and pgvector; submitted to a UNICEF Cameroon innovation challenge",
+      'Cognitivv: internal tools, scripts, workflow automations, API & MCP integrations, and business systems support',
+      'Kally2 (at Koro): team-scheduling logic and Vitest tests in a Cal.com-based monorepo',
+      'Speed-to-Lead & Follow-up digest: Microsoft Graph + Supabase + Vercel Cron, plus Notion + Cloudflare Workers + Telegram daily automation',
+      'NURA: parenting PWA with a RAG chatbot, built with React, TypeScript, Supabase and pgvector; submitted to a UNICEF Cameroon innovation challenge',
     ],
   },
   {
-    label: "04 / How I work",
+    label: 'How I work',
+    accent: 'text-sage',
     before: [
-      "Mostly independent, browser-based projects",
-      "Logic and interface behavior were the main focus",
-      "Limited exposure to backend services, automated tests and real stakeholders",
+      'Mostly independent, browser-based projects',
+      'Logic and interface behavior were the main focus',
+      'Limited exposure to backend services, automated tests and real stakeholders',
     ],
     after: [
-      "Working within an existing codebase and shared repository",
-      "Writing tests and integrating third-party APIs",
-      "Building scheduled workflows and deployed tools",
-      "Working from stakeholder briefs and real delivery constraints",
+      'Building internal tooling, automations and business systems with a technology & product engineering team',
+      'Working within existing codebases, shared repositories and AI-assisted workflows',
+      'Writing tests, integrating third-party APIs and documenting implementations for maintainability',
+      'Working from real stakeholder briefs, operational needs and remote delivery constraints',
     ],
   },
 ];
 
 function DiffList({ items, kind }) {
-  const isAfter = kind === "after";
+  const isAfter = kind === 'after';
 
   return (
-    <ul className="space-y-3 p-4 pb-5">
+    <ul className="space-y-3 p-5">
       {items.map((item) => (
-        <li
-          key={item}
-          className="flex items-start gap-3 text-sm leading-relaxed"
-        >
+        <li key={item} className="flex items-start gap-3 text-[0.92rem] leading-relaxed">
           <span
             aria-hidden="true"
-            className={
-              "mt-px shrink-0 font-mono font-semibold " +
-              (isAfter
-                ? "text-emerald-700 dark:text-emerald-300"
-                : "text-neutral-500 dark:text-neutral-400")
-            }
+            className={`mt-px shrink-0 font-mono font-semibold ${
+              isAfter ? 'text-pine' : 'text-ink-dim'
+            }`}
           >
-            {isAfter ? "+" : "−"}
+            {isAfter ? '+' : '−'}
           </span>
-
           <span>{item}</span>
         </li>
       ))}
@@ -91,27 +85,19 @@ function DiffList({ items, kind }) {
 }
 
 function DiffColumn({ title, kind, items }) {
-  const isAfter = kind === "after";
+  const isAfter = kind === 'after';
 
   return (
-    <div
-      className={
-        isAfter
-          ? "bg-emerald-50/70 text-emerald-950 dark:bg-emerald-950/20 dark:text-emerald-100"
-          : "bg-neutral-50 text-neutral-700 dark:bg-neutral-900/70 dark:text-neutral-300"
-      }
-    >
+    <div className={isAfter ? 'bg-pine-tint/55 text-ink' : 'bg-bg-alt/55 text-ink-soft'}>
       <div
-        className={
-          "border-b px-4 py-2 font-mono text-xs font-medium tracking-wider " +
-          (isAfter
-            ? "border-emerald-200/70 text-emerald-800 dark:border-emerald-900 dark:text-emerald-300"
-            : "border-neutral-200 text-neutral-500 dark:border-neutral-800 dark:text-neutral-400")
-        }
+        className={`border-b px-5 py-2 font-mono text-[0.74rem] font-medium ${
+          isAfter
+            ? 'border-pine/20 text-pine'
+            : 'border-line text-ink-dim'
+        }`}
       >
         {title}
       </div>
-
       <DiffList items={items} kind={kind} />
     </div>
   );
@@ -119,122 +105,85 @@ function DiffColumn({ title, kind, items }) {
 
 export default function ThenVsNow() {
   return (
-    <section
-      id="growth"
-      aria-labelledby="then-vs-now-title"
-    >
+    <section id="growth" aria-labelledby="then-vs-now-title">
       <header className="max-w-3xl">
-        <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-emerald-700 dark:text-emerald-300">
-          The journey / April — October 2026
+        <p className="font-mono text-[0.78rem] text-ochre mb-2">
+          April 2026 — Present
         </p>
 
         <h2
           id="then-vs-now-title"
-          className="mt-4 text-3xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50 sm:text-5xl"
+          className="h2"
         >
-          Six Months, One Diff.
+          Eight months, one diff.
         </h2>
 
-        <p className="mt-5 max-w-2xl text-base leading-7 text-neutral-600 dark:text-neutral-300">
-          Before April 30, I was learning JavaScript and React,
-          building small projects, asking questions and trying
-          to understand what it would take to break into software
-          engineering.
+        <p className="mt-4 max-w-[64ch] text-base leading-[1.72] text-ink-soft">
+          Before April 30, I was learning JavaScript and React, building small projects,
+          asking questions and trying to understand what it would take to break into
+          software engineering.
         </p>
 
-        <p className="mt-4 max-w-2xl text-base leading-7 text-neutral-600 dark:text-neutral-300">
-          On April 10, a recruiter at Koro LLC reached out after
-          reviewing my application. By the end of the month, I had
-          an internship opportunity. That first month was the
-          beginning of a different kind of learning: working with
-          an existing codebase rather than only building things
-          from scratch.
+        <p className="mt-4 max-w-[64ch] text-base leading-[1.72] text-ink-soft">
+          An eight-month Frontend Developer internship at Koro taught me how to ship inside
+          an existing codebase, write tests and work from real delivery constraints. Since
+          November 2026, I&apos;ve carried that forward as a Technology and Product
+          Engineering Intern at Cognitivv — expanding into internal tooling, workflow
+          automation, API and MCP integrations, and business systems.
         </p>
       </header>
 
-      <div className="mt-10 overflow-hidden rounded-2xl border border-neutral-200 dark:border-neutral-800">
-        <div className="flex flex-col gap-1 border-b border-neutral-200 bg-neutral-100 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900 sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-mono text-sm text-neutral-700 dark:text-neutral-200">
-            portfolio.md
-          </span>
-
-          <span className="font-mono text-xs text-neutral-500 dark:text-neutral-400">
-            April 30, 2026 → October 2026
-          </span>
+      <div className="mt-10 overflow-hidden rounded-none border border-line bg-surface/90">
+        <div className="flex flex-col gap-1 border-b border-line bg-bg-alt/80 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <span className="font-mono text-sm text-ink">portfolio.md</span>
+          <span className="font-mono text-xs text-lake">April 30, 2026 to Present</span>
         </div>
 
         {rows.map((row) => (
-          <div
-            key={row.label}
-            className="border-b border-neutral-200 last:border-b-0 dark:border-neutral-800"
-          >
-            <h3 className="px-4 pb-3 pt-5 font-mono text-xs uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+          <div key={row.label} className="border-b border-line last:border-b-0">
+            <h3 className={`px-5 pb-2.5 pt-5 font-mono text-[0.8rem] font-medium ${row.accent}`}>
               {row.label}
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2">
-              <DiffColumn
-                title="BEFORE"
-                kind="before"
-                items={row.before}
-              />
-
-              <DiffColumn
-                title="NOW"
-                kind="after"
-                items={row.after}
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-line/60">
+              <DiffColumn title="Before" kind="before" items={row.before} />
+              <DiffColumn title="Now" kind="after" items={row.after} />
             </div>
           </div>
         ))}
       </div>
 
-      <div className="mt-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-start">
-        <div className="max-w-2xl">
-          <div className="flex items-center gap-2">
-            <GitBranch
-              size={18}
-              aria-hidden="true"
-              className="text-emerald-700 dark:text-emerald-300"
-            />
-
-            <h3 className="text-lg font-semibold text-neutral-950 dark:text-neutral-50">
-              What actually changed?
-            </h3>
+      <div className="mt-10 grid gap-8 md:grid-cols-[1fr_320px] md:items-start">
+        <div className="max-w-[64ch]">
+          <div className="flex items-center gap-2.5">
+            <GitBranch size={18} aria-hidden="true" className="text-pine" />
+            <h3 className="text-[1.2rem] font-display text-ink">What actually changed?</h3>
           </div>
 
-          <p className="mt-3 leading-7 text-neutral-600 dark:text-neutral-300">
-            I moved beyond interface-only projects into the systems
-            around them: integrations, authentication, deployments,
-            scheduled jobs and tests. I also started learning to work
-            from someone else's requirements, budget and deadlines.
+          <p className="mt-3 leading-[1.72] text-ink-soft">
+            I moved beyond interface-only projects into the systems around them: internal
+            tooling, workflow automations, API and MCP integrations, deployments, scheduled
+            jobs and tests. I also learned to document implementations so teams can maintain
+            what I build.
           </p>
 
-          <p className="mt-4 leading-7 text-neutral-600 dark:text-neutral-300">
-            I haven't mastered everything, and I don't need to pretend
-            I have. I'm building the fundamentals that will help me
-            understand the code I write, explain my decisions and
-            maintain the systems I contribute to.
+          <p className="mt-4 leading-[1.72] text-ink-soft">
+            I haven&apos;t mastered everything, and I don&apos;t need to pretend I have. I&apos;m
+            building the fundamentals that will help me understand the code I write, explain
+            my decisions and maintain the systems I contribute to.
           </p>
         </div>
 
-        <div className="max-w-sm rounded-xl border border-neutral-200 p-5 dark:border-neutral-800">
-          <div className="flex items-center gap-2">
-            <Code2
-              size={18}
-              aria-hidden="true"
-              className="text-emerald-700 dark:text-emerald-300"
-            />
-
-            <h3 className="font-semibold text-neutral-950 dark:text-neutral-50">
-              What comes next?
-            </h3>
+        <div className="rounded-none border border-line bg-surface-warm/90 p-6">
+          <div className="flex items-center gap-2.5">
+            <Code2 size={18} aria-hidden="true" className="text-ochre" />
+            <h3 className="text-[1.15rem] font-display text-ink">What comes next?</h3>
           </div>
 
-          <p className="mt-3 text-sm leading-6 text-neutral-600 dark:text-neutral-300">
-            Open-source contributions, including exploring Accord
-            Project, and a remote engineering role where I can keep
-            learning while contributing to real products.
+          <p className="mt-3 text-[0.92rem] leading-relaxed text-ink-soft">
+            Preparing for Google Summer of Code (GSoC) 2027, open-source contributions
+            (including exploring Accord Project), and growing in remote software
+            engineering where I can keep learning while shipping real products.
           </p>
 
           {NURA_DEMO_URL && (
@@ -242,10 +191,10 @@ export default function ThenVsNow() {
               href={NURA_DEMO_URL}
               target="_blank"
               rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-emerald-800 underline underline-offset-4 hover:text-emerald-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 dark:text-emerald-300 dark:hover:text-emerald-200"
+              className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-pine hover:text-ochre transition-colors"
             >
               Explore NURA
-              <ArrowRight size={16} aria-hidden="true" />
+              <ArrowUpRight size={15} aria-hidden="true" />
             </a>
           )}
         </div>
