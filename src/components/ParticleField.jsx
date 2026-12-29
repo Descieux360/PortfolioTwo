@@ -69,7 +69,7 @@ export default function ParticleField() {
       ox: 0,
       oy: 0,
       size: 6 + Math.random() * 10,
-      speedY: 10 + Math.random() * 14, // px per second upward drift
+      speedY: 10 + Math.random() * 14, // px per second downward drift
       phase: Math.random() * Math.PI * 2,
       swayAmp: 12 + Math.random() * 18,
       swayFreq: 0.35 + Math.random() * 0.35,
@@ -105,9 +105,9 @@ export default function ParticleField() {
         const p = particles[i];
 
         if (dt > 0) {
-          p.y -= p.speedY * dt;
-          if (p.y < -p.size) {
-            p.y = height + p.size;
+          p.y += p.speedY * dt;
+          if (p.y > height + p.size) {
+            p.y = -p.size;
             p.x = Math.random() * width;
           }
         }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { Menu, X, Github, Linkedin, Mail, Sun, Moon } from 'lucide-react';
+import { Menu, X, Github, Linkedin, Mail, Sun, Moon, Sparkles } from 'lucide-react';
 import { SITE } from '../data/site.js';
 import { useTheme } from '../hooks/useTheme.js';
 
@@ -14,7 +14,7 @@ const NAV_ITEMS = [
   { to: '/contact', label: 'Contact' },
 ];
 
-export default function Nav() {
+export default function Nav({ particlesEnabled = true, toggleParticles }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, toggleTheme] = useTheme();
@@ -53,6 +53,25 @@ export default function Nav() {
           </nav>
           <div className="nav-right">
             <button
+              className="icon-btn max-[860px]:hidden"
+              aria-label={particlesEnabled ? 'Disable background particles' : 'Enable background particles'}
+              aria-pressed={particlesEnabled}
+              title={particlesEnabled ? 'Disable particles' : 'Enable particles'}
+              onClick={toggleParticles}
+            >
+              {particlesEnabled ? (
+                <Sparkles size={16} />
+              ) : (
+                <span className="relative inline-flex items-center justify-center">
+                  <Sparkles size={16} className="opacity-40" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute w-[18px] h-[1.5px] bg-current rotate-45 rounded-full"
+                  />
+                </span>
+              )}
+            </button>
+            <button
               className="icon-btn"
               aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
               onClick={toggleTheme}
@@ -80,6 +99,25 @@ export default function Nav() {
             </NavLink>
           ))}
           <div className="mobile-social">
+            <button
+              className="icon-btn"
+              aria-label={particlesEnabled ? 'Disable background particles' : 'Enable background particles'}
+              aria-pressed={particlesEnabled}
+              title={particlesEnabled ? 'Disable particles' : 'Enable particles'}
+              onClick={toggleParticles}
+            >
+              {particlesEnabled ? (
+                <Sparkles size={16} />
+              ) : (
+                <span className="relative inline-flex items-center justify-center">
+                  <Sparkles size={16} className="opacity-40" />
+                  <span
+                    aria-hidden="true"
+                    className="absolute w-[18px] h-[1.5px] bg-current rotate-45 rounded-full"
+                  />
+                </span>
+              )}
+            </button>
             <button className="icon-btn" aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'} onClick={toggleTheme}>
               {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
             </button>

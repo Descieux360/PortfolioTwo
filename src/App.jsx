@@ -12,6 +12,7 @@ import BlogPost from './pages/BlogPost.jsx';
 import Contact from './pages/Contact.jsx';
 import ParticleField from './components/ParticleField.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { useParticles } from './hooks/useParticles.js';
 
 // Scrolls to the top on every route change, so navigating from a long page
 // (e.g. a blog post) to another page doesn't preserve the old scroll offset.
@@ -24,10 +25,12 @@ function ScrollToTop() {
 }
 
 export default function App() {
+  const [particlesEnabled, toggleParticles] = useParticles();
+
   return (
     <div className="app min-h-screen flex flex-col max-w-300 mx-auto">
-      <ParticleField />
-      <Nav />
+      {particlesEnabled && <ParticleField />}
+      <Nav particlesEnabled={particlesEnabled} toggleParticles={toggleParticles} />
       <ScrollToTop />
 
           <Routes>
