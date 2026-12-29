@@ -25,7 +25,7 @@ function ScrollToTop() {
 
 export default function App() {
   return (
-    <div className="app max-w-300 mx-auto">
+    <div className="app min-h-screen flex flex-col max-w-300 mx-auto">
       <ParticleField />
       <Nav />
       <ScrollToTop />

@@ -751,6 +751,39 @@
   .form-note.error { @apply text-clay; }
   .form-note.success { @apply text-pine; }
 
+  /* 404 Not Found — flex-1 inside .app (min-h-screen flex-col) so main content
+     + fixed navbar + footer together equal exactly 100vh on desktop; natural on mobile. */
+  .notfound-page {
+    @apply relative flex-1 flex flex-col pt-22 pb-2 max-[640px]:flex-none max-[640px]:pt-24 max-[640px]:pb-10;
+  }
+  .notfound-inner {
+    @apply flex-1 w-full flex flex-col;
+  }
+  .notfound-topbar {
+    @apply flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-line;
+  }
+  .notfound-center {
+    @apply my-auto py-4 flex flex-col items-center text-center;
+  }
+  .notfound-loop-badge {
+    @apply inline-flex items-center justify-center p-4 mb-6 bg-pine-tint text-pine border border-pine/30 rounded-none;
+  }
+  .notfound-title {
+    @apply font-display font-medium text-[clamp(2.4rem,5vw,3.6rem)] leading-[1.06] tracking-[-0.02em] text-ink;
+  }
+  .notfound-lede {
+    @apply mt-4 text-[1.05rem] leading-relaxed text-ink-soft max-w-[48ch];
+  }
+  .notfound-code {
+    @apply font-mono text-[0.88em] text-clay bg-clay-tint px-2 py-0.5 border border-clay/20;
+  }
+  .notfound-sub {
+    @apply mt-3 text-[0.95rem] leading-relaxed text-ink-dim max-w-[46ch];
+  }
+  .notfound-actions {
+    @apply flex flex-wrap justify-center gap-3.5 mt-8;
+  }
+
   /* Footer / back to top */
   .footer {
     @apply border-t border-line py-8 mt-8 flex justify-between items-center text-[0.84rem] text-ink-dim flex-wrap gap-3;
