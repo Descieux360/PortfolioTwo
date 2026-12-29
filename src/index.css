@@ -725,8 +725,13 @@
     flex: 1 0 auto;
   }
 
-  /* Contact */
-  .contact-grid { @apply grid grid-cols-[1fr_1.25fr] gap-12 max-[1024px]:grid-cols-1 max-[760px]:gap-8 items-start; }
+  /* Contact — fits 100vh with navbar & footer by default, expands when overlap opens */
+  .contact-page {
+    @apply flex-1 flex flex-col pt-20 pb-0 max-[640px]:flex-none max-[640px]:pt-24 max-[640px]:pb-12;
+  }
+  .contact-content { @apply my-auto py-2; }
+  .contact-head { @apply mb-5; }
+  .contact-grid { @apply grid grid-cols-[1fr_1.25fr] gap-10 max-[1024px]:grid-cols-1 max-[760px]:gap-7 items-start; }
   .contact-links { @apply flex sm:flex-col gap-3.5; }
   .contact-link {
     @apply flex items-center gap-4 p-4 sm:px-5 sm:py-4 rounded-none transition-all duration-200 hover:border-pine hover:text-pine hover:bg-pine-tint/30;
