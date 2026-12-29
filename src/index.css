@@ -727,7 +727,7 @@
 
   /* Contact — fits 100vh with navbar & footer by default, expands when overlap opens */
   .contact-page {
-    @apply flex-1 flex flex-col pt-20 pb-0 max-[640px]:flex-none max-[640px]:pt-24 max-[640px]:pb-12;
+    @apply flex-1 flex flex-col pt-20 pb-0 max-[640px]:pt-24 max-[640px]:pb-10;
   }
   .contact-content { @apply my-auto py-2; }
   .contact-head { @apply mb-5; }
@@ -757,9 +757,9 @@
   .form-note.success { @apply text-pine; }
 
   /* 404 Not Found — flex-1 inside .app (min-h-screen flex-col) so main content
-     + fixed navbar + footer together equal exactly 100vh on desktop; natural on mobile. */
+     + fixed navbar + footer fill 100vh with zero empty gap below the footer at every width. */
   .notfound-page {
-    @apply relative flex-1 flex flex-col pt-22 pb-2 max-[640px]:flex-none max-[640px]:pt-24 max-[640px]:pb-10;
+    @apply relative flex-1 flex flex-col pt-22 pb-2 max-[640px]:pt-24 max-[640px]:pb-8;
   }
   .notfound-inner {
     @apply flex-1 w-full flex flex-col;
